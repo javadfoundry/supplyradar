@@ -58,6 +58,7 @@ All are within the `TECH-STACK.md` §4 budget (runtime 12 of ≤ 30). A half-fin
 5. Dastkhat Bar is display-oriented; re-check legibility on dense tables (Phase 4) — plain `Dastkhat` is the fallback.
 6. Local compose passwords are throwaway defaults for localhost only.
 7. Local git commits after the first push are not pushed (owner decides).
+8. Found while writing this report: pnpm 12 fails `pnpm install` with `ERR_PNPM_IGNORED_BUILDS` until esbuild's build script is approved. Fixed with `pnpm approve-builds esbuild` (writes `pnpm-workspace.yaml`) and the Dockerfile now copies that file; the Dockerfile install step itself is still unexecuted (item 1).
 
 ## 8. BACKLOG.md
 
