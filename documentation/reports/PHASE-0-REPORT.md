@@ -11,7 +11,7 @@ Date: 2026-12-21 · Status: **NOT complete — one exit criterion unverified (Do
 | RLS check script passes | **Pass** | `pnpm db:migrate` (run twice, idempotent) then `pnpm db:rls-check` → "RLS check passed" on the `db` service |
 | `docker compose up` serves the placeholder | **NOT VERIFIED** | Docker Hub returned 403 for `node:22-bookworm-slim` (and the Dockerfile syntax image) from the owner's network, so the image was never built. The same pieces were run natively instead (see §5) |
 
-Note: ROADMAP says `pnpm verify` includes integration tests; `CLAUDE.md` defines it as typecheck + Biome + unit. The code follows `CLAUDE.md`; integration runs via `pnpm test:int` (needs `db-test`). Decide whether to align the ROADMAP wording or add integration to `verify`.
+Note: `pnpm verify` = typecheck + Biome + unit (per `CLAUDE.md`); integration runs via `pnpm test:int` (needs `db-test`). ROADMAP wording was aligned to this.
 
 ## 2. Files created / changed
 
@@ -52,7 +52,7 @@ All are within the `TECH-STACK.md` §4 budget (runtime 12 of ≤ 30). A half-fin
 ## 7. Remaining problems / follow-ups
 
 1. Build the image and run `docker compose up` (needs a reachable registry or a local `node:22-bookworm-slim`); then tick E0-S5 and close Phase 0.
-2. Owner's `.env` is the old example: empty `APP_ENCRYPTION_KEY`, password `change-me` (does not match compose's `app-local`). Generate a key; align passwords.
+2. ~~Owner's `.env`~~ — done: key set by the owner; DB password aligned to compose (`app-local`) and `DATABASE_OWNER_URL` added.
 3. Verify on Node 22 (or confirm the project may run on 24/26 and update docs).
 4. Integration tests share one test database and create/drop their own tables; before parallel suites, add the per-file template-database clone from `TECH-STACK` §3.13.
 5. Dastkhat Bar is display-oriented; re-check legibility on dense tables (Phase 4) — plain `Dastkhat` is the fallback.
