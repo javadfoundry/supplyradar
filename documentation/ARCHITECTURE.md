@@ -150,6 +150,7 @@ Each arrow that is a queue boundary is a separate retryable, idempotent job. See
 | 012 | No browser automation in v1 | Image size, ops cost, ToS risk | Some JS-only sites unsupported; manual capture covers gaps |
 | 013 | RLS policy reads `nullif(current_setting('app.workspace_id', true), '')::uuid` | After a transaction-local `set_config`, a pooled connection keeps `''` (not NULL) and a bare `::uuid` cast would raise instead of failing closed | Use the `enableTenantRls()` helper; never hand-write the predicate |
 | 014 | UI font is **Dastkhat Bar** (variable, SIL OFL 1.1, self-hosted via `next/font/local`) instead of Vazirmatn; shadcn/ui is used as a convention (`components.json`, `rtl: true`) with hand-kept components, no Base UI/Radix until a component needs it | Owner's choice of font (Dastkhat derives from Vazirmatn); fewer dependencies | License file ships next to the font; Bar variant is display-oriented, so revisit legibility for dense tables (alternative builds `Dastkhat`/`Mono` exist) |
+| 015 | Package manager pinned to pnpm 12.26.0 (`packageManager` field, Dockerfile) instead of pnpm 10; worker and migrate are bundled with esbuild into `dist/` and run by the same image as the app | pnpm 12 is what the owner's machine and lockfile use; bundling avoids shipping a full `node_modules` for the worker | Reproduce the lockfile with the same pnpm major; esbuild added as a dev dependency |
 
 ## 7. Cross-cutting concerns
 

@@ -1,4 +1,5 @@
-# Local-first stack (TECH-STACK §3.16). app/migrate/worker services are added in E0-S5.
+# Local-first stack (TECH-STACK §3.16): db, migrate, app, worker. `caddy` only under the `prod` profile.
+# Requires APP_ENCRYPTION_KEY (see .env.example).
 services:
   db:
     image: postgres:16
@@ -19,6 +20,76 @@ services:
       timeout: 3s
       retries: 20
 
+  migrate:
+    build: .
+    image: supplyradar:local
+    command: ["node", "dist/migrate.js"]
+    environment:
+      DATABASE_OWNER_URL: postgres://wf_owner:${WF_OWNER_PASSWORD:-owner-local}@db:5432/supplyradar
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    image: supplyradar:local
+    environment: &appenv
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      DATABASE_URL: postgres://wf_app:${WF_APP_PASSWORD:-app-local}@db:5432/supplyradar
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-} # empty => app/worker fail fast with EnvError
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
+  # PLACEHOLDER worker: starts, heartbeats and shuts down gracefully; consumes no jobs until Phase 1b.
+  worker:
+    image: supplyradar:local
+    command: ["node", "dist/worker.js"]
+    environment: *appenv
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const s=require('fs').statSync('/tmp/worker-heartbeat');process.exit(Date.now()-s.mtimeMs<45000?0:1)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    profiles: ["prod"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on:
+      app: { condition: service_healthy }
+    restart: unless-stopped
+
   db-test:
     image: postgres:16
     profiles: ["test"]
@@ -37,3 +108,4 @@ services:
 
 volumes:
   dbdata:
+  caddydata:

@@ -1,0 +1,5 @@
+# Used only under the `prod` compose profile (future VPS). UNTESTED in P0.
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

@@ -23,8 +23,8 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 - [x] Tailwind 4, shadcn init, logical-property convention test, Dastkhat Bar self-hosted (ADR 014)
 - [x] `i18n/fa.ts` dictionary + `t()`; `Intl` helpers (Jalali date, fa-IR numbers)
 - [x] App shell: sidebar, topbar, empty states, toast, error boundary
-**E0-S5 Packaging (local-first)** — AC: `docker compose up` runs db + app + worker locally on `http://localhost:3000`; a `prod` profile adds Caddy for a future VPS.
-- [ ] Multi-stage Dockerfile (non-root), Compose `db`, `migrate`, `app`, `worker`, health checks; `caddy` only under `profile: prod`
+**E0-S5 Packaging (local-first)** [~] — AC: `docker compose up` runs db + app + worker locally on `http://localhost:3000`; a `prod` profile adds Caddy for a future VPS.
+- [~] Multi-stage Dockerfile (non-root), Compose `db`, `migrate`, `app`, `worker`, health checks; `caddy` only under `profile: prod` — written; **image build NOT verified** (Docker Hub returned 403 for `node:22-bookworm-slim` on the owner's network). Verified natively instead: migrate/worker bundles, `/api/health`, `/api/ready` (200 / 503 when DB down). `worker` is a labelled PLACEHOLDER until Phase 1b; `caddy` untested.
 **E0-S6 Repo docs/rules** — AC: `CLAUDE.md` + `documentation/` committed; ADR log started.
 
 ## E1 — Authentication & workspace (P1)

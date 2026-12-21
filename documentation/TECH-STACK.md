@@ -39,7 +39,7 @@ Versions below are the **latest published versions seen on the npm registry on 2
 | Lint/format | Biome + `tsc --noEmit` | 2.6.x |
 | AI integration | Own `LLMProvider` port; OpenAI-compatible + Anthropic adapters over `fetch` | no SDK |
 | i18n | Typed Persian dictionary + `Intl` (no i18n library in v1) | — |
-| Packaging | pnpm 10 (single package, not a monorepo) | 10.x |
+| Packaging | pnpm 12 (single package, not a monorepo) — see ADR 015 | 12.26.0 |
 | Deployment | Docker multi-stage image; Compose: `app`, `worker`, `db`, `caddy`, `backup` | — |
 
 ## 3. Decisions with alternatives

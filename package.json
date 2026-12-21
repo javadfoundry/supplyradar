@@ -18,8 +18,10 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
-    "worker": "echo \"worker not implemented yet (Phase 1b)\" && exit 1",
-    "db:rls-check": "tsx --env-file-if-exists=.env scripts/rls-check.ts"
+    "worker": "tsx --env-file-if-exists=.env src/worker/index.ts",
+    "db:rls-check": "tsx --env-file-if-exists=.env scripts/rls-check.ts",
+    "build:worker": "esbuild src/worker/index.ts --bundle --platform=node --format=esm --target=node22 --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --outfile=dist/worker.js",
+    "build:migrate": "esbuild scripts/migrate.ts --bundle --platform=node --format=esm --target=node22 --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --outfile=dist/migrate.js"
   },
   "dependencies": {
     "@tailwindcss/postcss": "4.3.5",
@@ -44,8 +46,10 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",
+    "esbuild": "0.28.2",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }
