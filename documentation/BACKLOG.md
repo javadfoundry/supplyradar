@@ -5,7 +5,7 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 
 ---
 ## E0 — Foundation (P0)
-**E0-S1 Scaffold & toolchain** [x] — AC: `pnpm verify` runs typecheck + Biome + tests; Node 22; versions pinned in lockfile. (Verified on local Node 26 only; Node 22 untested.)
+**E0-S1 Scaffold & toolchain** [x] — AC: `pnpm verify` runs typecheck + Biome + tests; Node 22; versions pinned in lockfile. (Verified on Node 22.24 in the container and on local Node 26.)
 - [x] Create Next.js 16 app (App Router, `src/`), pnpm 12 (ADR 015), `output: "standalone"`
 - [x] TS strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), path alias `@/`
 - [x] Biome config; scripts: `dev, build, start, verify, test, test:int, e2e, db:generate, db:migrate, worker`
@@ -23,8 +23,8 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 - [x] Tailwind 4, shadcn init, logical-property convention test, Dastkhat Bar self-hosted (ADR 014)
 - [x] `i18n/fa.ts` dictionary + `t()`; `Intl` helpers (Jalali date, fa-IR numbers)
 - [x] App shell: sidebar, topbar, empty states, toast, error boundary
-**E0-S5 Packaging (local-first)** [~] — AC: `docker compose up` runs db + app + worker locally on `http://localhost:3000`; a `prod` profile adds Caddy for a future VPS.
-- [~] Multi-stage Dockerfile (non-root), Compose `db`, `migrate`, `app`, `worker`, health checks; `caddy` only under `profile: prod` — written; **image build NOT verified** (Docker Hub returned 403 for `node:22-bookworm-slim` on the owner's network). Verified natively instead: migrate/worker bundles, `/api/health`, `/api/ready` (200 / 503 when DB down). `worker` is a labelled PLACEHOLDER until Phase 1b; `caddy` untested.
+**E0-S5 Packaging (local-first)** [x] — AC: `docker compose up` runs db + app + worker locally on `http://localhost:3000`; a `prod` profile adds Caddy for a future VPS.
+- [x] Multi-stage Dockerfile (non-root), Compose `db`, `migrate`, `app`, `worker`, health checks; `caddy` only under `profile: prod` — verified: image builds, stack healthy, graceful worker stop. `worker` is a labelled PLACEHOLDER until Phase 1b; `caddy` untested.
 **E0-S6 Repo docs/rules** [x] — AC: `CLAUDE.md` + `documentation/` committed; ADR log started.
 
 ## E1 — Authentication & workspace (P1)

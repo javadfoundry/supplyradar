@@ -1,6 +1,6 @@
 # SupplyRadar — Phase 0 (Foundation) report
 
-Date: 2026-12-21 · Status: **NOT complete — one exit criterion unverified (Docker image build)**
+Date: 2026-12-21 · Status: **COMPLETE — all exit criteria verified (2026-12-21)**
 
 ## 1. Exit criteria (ROADMAP §2, P0)
 
@@ -9,7 +9,7 @@ Date: 2026-12-21 · Status: **NOT complete — one exit criterion unverified (Do
 | `pnpm verify` green (typecheck, lint, unit) | **Pass** | `next typegen && tsc --noEmit` (TS 7.1.2), Biome 55 files clean, Vitest unit: 7 files / 41 tests passed |
 | Integration tests green | **Pass** | `pnpm test:int` against real Postgres 16 (`db-test`): 1 file / 9 tests passed |
 | RLS check script passes | **Pass** | `pnpm db:migrate` (run twice, idempotent) then `pnpm db:rls-check` → "RLS check passed" on the `db` service |
-| `docker compose up` serves the placeholder | **NOT VERIFIED** | Docker Hub returned 403 for `node:22-bookworm-slim` (and the Dockerfile syntax image) from the owner's network, so the image was never built. The same pieces were run natively instead (see §5) |
+| `docker compose up` serves the placeholder | **Pass** | Image built from the Dockerfile (Node 22.24.0). `docker compose up -d --wait`: db, migrate (exited 0), app and worker all healthy; `/api/health` 200, `/api/ready` 200, `/` renders `<html lang="fa" dir="rtl">`, font asset served (200, 150,696 B), app runs as non-root `node` |
 
 Note: `pnpm verify` = typecheck + Biome + unit (per `CLAUDE.md`); integration runs via `pnpm test:int` (needs `db-test`). ROADMAP wording was aligned to this.
 
@@ -47,13 +47,14 @@ All are within the `TECH-STACK.md` §4 budget (runtime 12 of ≤ 30). A half-fin
 
 - **Real:** env validation, logger, errors, ids, DB roles/migrations/`withWorkspace`/RLS + CI check, UI shell and formatters, health endpoints.
 - **Stubbed (labelled):** `worker` is a placeholder (heartbeat only, no queue until Phase 1b); topbar workspace/account and all nav items except Dashboard are disabled with a "coming soon" badge; no login placeholder exists yet (Phase 1).
-- **Untested:** Docker image build and `docker compose up` (blocked, §1); SIGTERM graceful shutdown (not testable on Windows natively); `caddy` profile; Node 22 (local is Node 26; `@types/node` and the Dockerfile target 22); mobile/narrow layout; Playwright E2E (none yet); the app's behaviour with the owner's current `.env`.
+- **Verified later the same day:** image build and `docker compose up` (see §1); worker SIGTERM graceful stop (0.8 s, exit 0, shutdown logged); `pnpm verify` inside the Node 22 build stage (26 tests — `tests/` is excluded by `.dockerignore`; the full 41 + 9 ran on the host).
+- **Untested:** `caddy` profile; mobile/narrow layout; Playwright E2E (none yet).
 
 ## 7. Remaining problems / follow-ups
 
-1. Build the image and run `docker compose up` (needs a reachable registry or a local `node:22-bookworm-slim`); then tick E0-S5 and close Phase 0.
+1. ~~Build the image and run `docker compose up`~~ — done. Note: Docker Hub returned 403 from the owner's network, so the base image `node:22-bookworm-slim` was pulled from the `docker.arvancloud.ir` mirror and re-tagged locally (a one-off, owner-approved). Anyone rebuilding from a clean cache on the same network needs the same workaround.
 2. ~~Owner's `.env`~~ — done: key set by the owner; DB password aligned to compose (`app-local`) and `DATABASE_OWNER_URL` added.
-3. Verify on Node 22 (or confirm the project may run on 24/26 and update docs).
+3. ~~Verify on Node 22~~ — done (§5/§6). Local host is Node 26; CI/container is 22.
 4. Integration tests share one test database and create/drop their own tables; before parallel suites, add the per-file template-database clone from `TECH-STACK` §3.13.
 5. Dastkhat Bar is display-oriented; re-check legibility on dense tables (Phase 4) — plain `Dastkhat` is the fallback.
 6. Local compose passwords are throwaway defaults for localhost only.
@@ -62,8 +63,8 @@ All are within the `TECH-STACK.md` §4 budget (runtime 12 of ≤ 30). A half-fin
 
 ## 8. BACKLOG.md
 
-E0-S1 ✔ (incl. both spikes; Node 22 untested), E0-S2 ✔, E0-S3 ✔, E0-S4 ✔, E0-S5 ◐ (written, image build unverified), E0-S6 ✔.
+E0-S1 ✔ (incl. both spikes; Node 22 untested), E0-S2 ✔, E0-S3 ✔, E0-S4 ✔, E0-S5 ✔, E0-S6 ✔.
 
 ## 9. Next phase
 
-Close item 1 above, then **Phase 1 — Auth & Workspace** (Better Auth, workspace creation/switching, `platform/authz`, tenant-isolation tests for the first real tenant tables). Do not start it before the Phase 0 exit criteria are verified (CLAUDE.md rule 1).
+**Phase 1 — Auth & Workspace** (Better Auth, workspace creation/switching, `platform/authz`, tenant-isolation tests for the first real tenant tables).
