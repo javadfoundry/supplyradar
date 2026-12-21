@@ -1,0 +1,19 @@
+import type { MessageKey } from "@/i18n";
+
+export interface NavItem {
+  key: MessageKey;
+  href: string;
+  /** Honest status: items whose feature does not exist yet are shown disabled with a badge. */
+  implemented: boolean;
+  icon: "dashboard" | "projects" | "suppliers" | "discovery" | "quotes" | "import" | "settings";
+}
+
+export const NAV_ITEMS: readonly NavItem[] = [
+  { key: "nav.dashboard", href: "/", implemented: true, icon: "dashboard" },
+  { key: "nav.projects", href: "/projects", implemented: false, icon: "projects" },
+  { key: "nav.suppliers", href: "/suppliers", implemented: false, icon: "suppliers" },
+  { key: "nav.discovery", href: "/discovery", implemented: false, icon: "discovery" },
+  { key: "nav.quotes", href: "/quotes", implemented: false, icon: "quotes" },
+  { key: "nav.import", href: "/import", implemented: false, icon: "import" },
+  { key: "nav.settings", href: "/settings", implemented: false, icon: "settings" },
+];

@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* Design tokens (shadcn-style neutral palette). RTL: use logical utilities only (ms-/me-/ps-/pe-/start-/end-). */
+:root {
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.2 0.01 250);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.96 0.005 250);
+  --muted-foreground: oklch(0.5 0.02 250);
+  --border: oklch(0.91 0.005 250);
+  --primary: oklch(0.45 0.13 200);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.95 0.02 200);
+  --accent-foreground: oklch(0.3 0.08 200);
+  --destructive: oklch(0.55 0.2 27);
+  --ring: oklch(0.6 0.12 200);
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-dastkhat), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
