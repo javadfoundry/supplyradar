@@ -5,12 +5,12 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 
 ---
 ## E0 — Foundation (P0)
-**E0-S1 Scaffold & toolchain** — AC: `pnpm verify` runs typecheck + Biome + tests; Node 22; versions pinned in lockfile.
-- [ ] Create Next.js 16 app (App Router, `src/`), pnpm 10, `output: "standalone"`
-- [ ] TS strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), path alias `@/`
-- [ ] Biome config; scripts: `dev, build, start, verify, test, test:int, e2e, db:generate, db:migrate, worker`
-- [ ] [S] confirm TypeScript 6.x vs 7.x with Next/Vitest/Drizzle/Biome; record result in `TECH-STACK.md`
-- [ ] [S] confirm TanStack Table 9 stable API or fall back to 8
+**E0-S1 Scaffold & toolchain** [x] — AC: `pnpm verify` runs typecheck + Biome + tests; Node 22; versions pinned in lockfile. (Verified on local Node 26 only; Node 22 untested.)
+- [x] Create Next.js 16 app (App Router, `src/`), pnpm 12 (ADR 015), `output: "standalone"`
+- [x] TS strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), path alias `@/`
+- [x] Biome config; scripts: `dev, build, start, verify, test, test:int, e2e, db:generate, db:migrate, worker`
+- [x] [S] confirm TypeScript 6.x vs 7.x with Next/Vitest/Drizzle/Biome; record result in `TECH-STACK.md` — **TS 7.1.2 adopted** (ADR 016)
+- [x] [S] confirm TanStack Table 9 stable API or fall back to 8 — **9.3.3 confirmed, no fallback** (ADR 016; not installed until first list screen)
 **E0-S2 Env, logger, errors, ids** [x] — AC: app fails fast on invalid env; UUIDv7 util tested.
 - [x] `platform/env.ts` (Zod), `.env.example`
 - [x] `platform/logger.ts` (pino + redaction), `platform/errors.ts`, `platform/ids.ts`
@@ -25,7 +25,7 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 - [x] App shell: sidebar, topbar, empty states, toast, error boundary
 **E0-S5 Packaging (local-first)** [~] — AC: `docker compose up` runs db + app + worker locally on `http://localhost:3000`; a `prod` profile adds Caddy for a future VPS.
 - [~] Multi-stage Dockerfile (non-root), Compose `db`, `migrate`, `app`, `worker`, health checks; `caddy` only under `profile: prod` — written; **image build NOT verified** (Docker Hub returned 403 for `node:22-bookworm-slim` on the owner's network). Verified natively instead: migrate/worker bundles, `/api/health`, `/api/ready` (200 / 503 when DB down). `worker` is a labelled PLACEHOLDER until Phase 1b; `caddy` untested.
-**E0-S6 Repo docs/rules** — AC: `CLAUDE.md` + `documentation/` committed; ADR log started.
+**E0-S6 Repo docs/rules** [x] — AC: `CLAUDE.md` + `documentation/` committed; ADR log started.
 
 ## E1 — Authentication & workspace (P1)
 **E1-S1 Better Auth integration** — AC: register/login/logout work; session cookie flags verified.

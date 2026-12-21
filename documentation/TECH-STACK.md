@@ -18,7 +18,7 @@ Versions below are the **latest published versions seen on the npm registry on 2
 | Area | Decision | Version (npm, 2026-12-21) |
 |---|---|---|
 | Runtime | Node.js 22 LTS | 22.x (≥ 22.12 required by pg-boss) |
-| Language | TypeScript strict | pin 6.x initially **[verify]** (npm `latest` is 7.1.2) |
+| Language | TypeScript strict | **7.1.2** (spike S0 passed; ADR 016) |
 | Full-stack framework | Next.js (App Router, Server Actions, Route Handlers), `output: "standalone"` | 16.5.x |
 | UI | React 19, Tailwind CSS 4, shadcn/ui components (copied into repo), lucide-react | 19.3.x / 4.3.x |
 | Database | PostgreSQL 16 (+ `pg_trgm`, `citext`) | 16.x |
@@ -28,7 +28,7 @@ Versions below are the **latest published versions seen on the npm registry on 2
 | Job queue | pg-boss on the same Postgres | 12.x (Node ≥ 22.12, PG ≥ 13) |
 | Validation | Zod (shared by server, forms, env, LLM output) | 4.x |
 | Forms | react-hook-form + `@hookform/resolvers`; `useActionState` for trivial forms | 7.x |
-| Data tables | TanStack Table (headless), server-side paging/sort/filter in URL | latest 9.x **[verify]** v8 fallback |
+| Data tables | TanStack Table (headless), server-side paging/sort/filter in URL | **9.3.3** confirmed (ADR 016); add when the first list screen lands |
 | Kanban | @dnd-kit | core 6.x |
 | Charts | Recharts (via shadcn chart wrapper) | 3.x |
 | Excel / CSV | exceljs (xlsx, streaming) · csv-parse / csv-stringify (csv) | 4.4.x |
