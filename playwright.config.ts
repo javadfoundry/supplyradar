@@ -7,6 +7,20 @@ const PORT = 3100;
 const external = process.env.E2E_BASE_URL;
 const baseURL = external ?? `http://localhost:${PORT}`;
 
+const webServer = {
+  command: `pnpm db:migrate && pnpm build && pnpm exec next start -p ${PORT}`,
+  url: `${baseURL}/api/ready`,
+  timeout: 240_000,
+  reuseExistingServer: false,
+  env: {
+    NODE_ENV: "production",
+    APP_URL: baseURL,
+    DATABASE_URL: "postgres://wf_app:app-local@localhost:5433/supplyradar_test",
+    DATABASE_OWNER_URL: "postgres://wf_owner:owner-local@localhost:5433/supplyradar_test",
+    APP_ENCRYPTION_KEY: Buffer.alloc(32, 9).toString("base64"),
+  },
+};
+
 export default defineConfig({
   testDir: "tests/e2e",
   workers: 1,
@@ -19,19 +33,5 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: process.env.E2E_CHANNEL ?? "msedge" },
     },
   ],
-  webServer: external
-    ? undefined
-    : {
-        command: `pnpm db:migrate && pnpm build && pnpm exec next start -p ${PORT}`,
-        url: `${baseURL}/api/ready`,
-        timeout: 240_000,
-        reuseExistingServer: false,
-        env: {
-          NODE_ENV: "production",
-          APP_URL: baseURL,
-          DATABASE_URL: "postgres://wf_app:app-local@localhost:5433/supplyradar_test",
-          DATABASE_OWNER_URL: "postgres://wf_owner:owner-local@localhost:5433/supplyradar_test",
-          APP_ENCRYPTION_KEY: Buffer.alloc(32, 9).toString("base64"),
-        },
-      },
+  ...(external ? {} : { webServer }),
 });
