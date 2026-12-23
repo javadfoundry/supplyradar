@@ -3,6 +3,7 @@ export * from "./auth";
 export * from "./catalog";
 export * from "./crm";
 export * from "./jobs";
+export * from "./pipeline";
 export * from "./platform";
 export * from "./projects";
 export * from "./suppliers";

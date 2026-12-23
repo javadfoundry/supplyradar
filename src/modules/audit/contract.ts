@@ -29,6 +29,11 @@ export const AUDIT_ACTIONS = [
   "follow_up.create",
   "follow_up.update",
   "rating.save",
+  "pipeline.add",
+  "pipeline.move",
+  "pipeline.remove",
+  "quote.create",
+  "quote.delete",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

@@ -57,6 +57,13 @@
       "when": 1798017706817,
       "tag": "0007_crm_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798017817729,
+      "tag": "0008_pipeline_quotes",
+      "breakpoints": true
     }
   ]
 }
