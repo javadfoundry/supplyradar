@@ -6,9 +6,10 @@ import { CityPicker } from "@/components/projects/city-picker";
 import { Activity } from "@/components/suppliers/activity";
 import { buttonVariants } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
-import { t } from "@/i18n";
+import { formatDate, type MessageKey, t } from "@/i18n";
 import { listCities, listProducts } from "@/modules/catalog";
 import { getActivity } from "@/modules/interactions";
+import { listSources } from "@/modules/leads";
 import { listProjectOwners } from "@/modules/projects";
 import { listMergeCandidates, type SUPPLIER_TYPES } from "@/modules/suppliers";
 import { requireViewer } from "@/platform/auth";
@@ -80,6 +81,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
     : [[], []];
   const activity = await getActivity(database, ctx, supplier.id);
   const members = await listProjectOwners(database, ctx);
+  const sources = await listSources(database, ctx, supplier.id);
   members.sort((a, b) => Number(b.userId === ctx.userId) - Number(a.userId === ctx.userId));
   const mergeable =
     !archived && can(ctx, "supplier:merge")
@@ -287,6 +289,23 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
           rate: saveRatingAction,
         }}
       />
+
+      {sources.length > 0 ? (
+        <Section title={t("sources.title")}>
+          <ul data-testid="sources" className={list}>
+            {sources.map((source) => (
+              <li key={source.id} className={row}>
+                <span>{source.value}</span>
+                <span className={muted}>
+                  {t(`discovery.connector.${source.sourceKind}` as MessageKey)} ·{" "}
+                  {formatDate(source.observedAt)}
+                </span>
+                {source.sourceUrl ? <bdi dir="ltr">{source.sourceUrl}</bdi> : null}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
       {mergeable.length > 0 ? (
         <Section title={t("merge.title")}>

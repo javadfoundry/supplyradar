@@ -41,7 +41,7 @@ export const importBatches = pgTable(
   {
     id: uuid("id").primaryKey(),
     workspaceId: workspaceId(),
-    kind: text("kind").$type<"suppliers" | "products">().notNull(),
+    kind: text("kind").$type<"suppliers" | "leads" | "products">().notNull(),
     fileId: uuid("file_id").notNull(),
     status: text("status")
       .$type<

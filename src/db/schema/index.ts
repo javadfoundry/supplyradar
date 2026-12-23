@@ -2,6 +2,7 @@ export * from "./audit";
 export * from "./auth";
 export * from "./catalog";
 export * from "./crm";
+export * from "./discovery";
 export * from "./io";
 export * from "./jobs";
 export * from "./pipeline";

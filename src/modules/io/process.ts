@@ -3,6 +3,7 @@ import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { categories, cities, products } from "@/db/schema/catalog";
 import { files, importBatches, importRows } from "@/db/schema/io";
 import { addresses, contactPoints, suppliers, supplierTags, tags } from "@/db/schema/suppliers";
+import { ingest } from "@/modules/discovery/ingest";
 import { refreshSearch } from "@/modules/suppliers";
 import { assertCan } from "@/platform/authz";
 import type { Ctx } from "@/platform/context";
@@ -181,7 +182,7 @@ export async function validateImport(deps: ProcessDeps, ctx: Ctx, batchId: strin
   const found = await load(database, ctx, batchId);
   if (found?.batch.status !== "validating" || !found.batch.mapping) return;
   const { kind, mapping } = found.batch;
-  const findCity = kind === "suppliers" ? await cityIndex(database) : null;
+  const findCity = kind === "products" ? null : await cityIndex(database);
   // Keys already used by an earlier row of this file.
   const seen = new Set<string>();
   const counts = { ok: 0, error: 0, duplicate: 0 };
@@ -202,9 +203,9 @@ export async function validateImport(deps: ProcessDeps, ctx: Ctx, batchId: strin
 
       const parsed = rows.map((r) => ({
         id: r.id,
-        ...(kind === "suppliers"
-          ? parseSupplierRow(mapping, r.raw)
-          : parseProductRow(mapping, r.raw)),
+        ...(kind === "products"
+          ? parseProductRow(mapping, r.raw)
+          : parseSupplierRow(mapping, r.raw)),
       }));
       const verdict = (
         p: (typeof parsed)[number],
@@ -225,7 +226,13 @@ export async function validateImport(deps: ProcessDeps, ctx: Ctx, batchId: strin
       };
       const verdicts: Verdict[] = [];
 
-      if (kind === "suppliers") {
+      if (kind === "leads") {
+        // Duplicates of leads and suppliers are resolved by the discovery engine on commit.
+        const list = parsed as { id: string; row: SupplierRow; issues: RowIssue[] }[];
+        for (const p of list) {
+          verdicts.push(verdict(p, p.issues.some(isBlocking) ? "error" : "ok"));
+        }
+      } else if (kind === "suppliers") {
         const list = parsed as { id: string; row: SupplierRow; issues: RowIssue[] }[];
         const valid = list.filter((p) => !p.issues.some(isBlocking));
         const owners = await contactOwners(
@@ -506,6 +513,53 @@ async function commitProducts(tx: Tx, ctx: Ctx, rows: Pending[]): Promise<Outcom
   };
 }
 
+/** `file-import` connector: each row goes through the same pipeline as any other source. */
+async function commitLeads(
+  tx: Tx,
+  ctx: Ctx,
+  rows: Pending[],
+  findCity: (city: string, province?: string) => string | null,
+): Promise<Outcome> {
+  const out: Outcome = { imported: [], conflicts: [], created: 0, merged: 0 };
+  for (const r of rows) {
+    const row = r.normalized as SupplierRow;
+    const cityCode = row.city ? findCity(row.city, row.province) : null;
+    const contacts = row.contacts.flatMap((c) =>
+      c.norm ? [{ kind: c.kind, value: c.value, norm: c.norm }] : [],
+    );
+    const payload = JSON.stringify(row);
+    // The mapped cells are the evidence.
+    const evidence = [
+      { field: "name", value: row.name },
+      ...contacts.map((c) => ({ field: c.kind, value: c.value })),
+      ...(row.address ? [{ field: "address", value: row.address }] : []),
+    ].map((e) => ({ ...e, start: 0, end: 0, snippet: e.value }));
+    const { outcome } = await ingest(
+      tx,
+      ctx,
+      {
+        connectorId: "file-import",
+        contentType: "text/plain",
+        payload,
+        extracted: {
+          name: row.name,
+          type: row.type,
+          cityCode,
+          address: row.address ?? null,
+          contacts,
+          products: [],
+          evidence,
+        },
+      },
+      { cities: [], terms: [] },
+    );
+    if (outcome === "new" || outcome === "review") out.created++;
+    else if (outcome === "attached" || outcome === "known_supplier") out.merged++;
+    out.imported.push(r.id);
+  }
+  return out;
+}
+
 /** Batched and resumable: a row is marked in the transaction that writes its record. */
 export async function commitImport(deps: ProcessDeps, ctx: Ctx, batchId: string) {
   assertCan(ctx, "import:run");
@@ -554,7 +608,9 @@ export async function commitImport(deps: ProcessDeps, ctx: Ctx, batchId: string)
       const out =
         kind === "suppliers"
           ? await commitSuppliers(tx, ctx, rows, findCity)
-          : await commitProducts(tx, ctx, rows);
+          : kind === "leads"
+            ? await commitLeads(tx, ctx, rows, findCity)
+            : await commitProducts(tx, ctx, rows);
       if (out.imported.length) {
         await tx
           .update(importRows)

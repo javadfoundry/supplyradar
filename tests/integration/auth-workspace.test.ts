@@ -162,14 +162,21 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
     expect(r.rows.map((x) => x.table_name)).toEqual([
       "addresses", // supplier tables: covered in suppliers.test.ts
       "audit_events", // append-only: covered in members-audit.test.ts
+      "campaign_runs", // discovery tables: covered in discovery.test.ts
+      "campaigns",
       "categories", // catalog and project tables: covered in projects.test.ts
       "contact_points",
+      "duplicate_candidates",
       "files", // import tables: covered in io.test.ts
       "follow_ups", // CRM activity tables: covered in crm.test.ts
       "import_batches",
       "import_rows",
       "interactions",
       "job_runs",
+      "keyword_sets",
+      "lead_contact_points",
+      "lead_evidence",
+      "leads",
       "notes",
       "pipeline_stages",
       "products",
@@ -178,12 +185,15 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
       "project_suppliers", // pipeline and quotes: covered in pipeline.test.ts
       "projects",
       "quotes",
+      "raw_results",
       "saved_views",
+      "search_tasks",
       "stage_transitions",
       "supplier_categories",
       "supplier_merges",
       "supplier_offerings",
       "supplier_ratings",
+      "supplier_sources",
       "supplier_tags",
       "suppliers",
       "tags",

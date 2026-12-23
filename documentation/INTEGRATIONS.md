@@ -12,7 +12,7 @@ Status vocabulary shown in the UI: **Implemented** · **Manual only** · **Not I
 |---|---|---|---|---|
 | Excel / CSV import | **Implemented** (Phase 5) | user-provided | P0 | none needed |
 | Company/distributor websites | **Implemented** (Phase 7) | public web (robots.txt-respecting) | P0 | design-level only; per-site terms vary |
-| Assisted manual capture (paste URL/text) | **Implemented** (Phase 6) | user-provided | P0 | none needed |
+| Assisted manual capture (paste URL/text) | **Implemented** (Phase 6; nothing is fetched from the link) | user-provided | P0 | none needed |
 | Google Search via **Apify** (SERP Actor) | **Implemented** in Phase 7 (after spike E7-S1) | third-party Actor via Apify API | P0 | Owner decision 2026-12-21; Actor choice/pricing and account feasibility to verify (§3, §10) |
 | Iranian map / POI search APIs (e.g. Neshan) | **Not Implemented** until spike | official API | P1 spike | An API with search/geocode exists per third-party tooling; official docs and terms **not yet read** |
 | Google Maps via **Apify** (Maps Actor) | **Implemented** in Phase 7 (after spike E7-S1) | third-party Actor via Apify API | P0 | Owner decision 2026-12-21; the **official** Places API stays Restricted (§2) |

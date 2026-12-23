@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const IMPORT_KINDS = ["suppliers", "products"] as const;
+export const IMPORT_KINDS = ["suppliers", "leads", "products"] as const;
 export type ImportKind = (typeof IMPORT_KINDS)[number];
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;

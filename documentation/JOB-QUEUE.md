@@ -24,11 +24,7 @@ Long-running work runs in a separate **worker process**, survives restarts, neve
 | Queue | Purpose | Concurrency | Retries / backoff | Timeout | Dedupe key |
 |---|---|---|---|---|---|
 | `campaign.plan` | build tasks from campaign config | 2 | 3, exp. 30 s | 5 min | `plan:{runId}` |
-| `discovery.search` | run one search task on a connector | per connector (default 2) + rate limit | 4, exp. 1 min (cap 30 min); `Retry-After` honoured | 2 min | `task:{taskId}` |
-| `discovery.fetch-page` | fetch + store one page | per host 1 | 3, exp. 1 min | 60 s | `page:{urlHash}:{hourBucket}` |
-| `extract.lead` | extract from raw result | 4 | 3, exp. 30 s | 90 s (AI: 120 s) | `extract:{rawResultId}:{extractorVersion}` |
-| `dedupe.resolve` | entity resolution for a candidate | 2 (serialized per workspace key) | 5, exp. 10 s (lock conflicts) | 60 s | `dedupe:{candidateId}` |
-| `score.lead` | compute quality signals | 4 | 3 | 60 s | `score:{leadId}:{evidenceHash}` |
+| `discovery.run` | plan one campaign run, execute permitted tasks, ingest results (ADR 031) | 1 per worker | 3, exp. 30 s | 30 min | `discovery:{runId}` |
 | `import.process` | parse / validate / commit one import batch | 1 per worker | 2 | 30 min (chunked, resumable) | `import:{batchId}:{phase}` |
 | `schedule.tick` | find due scheduled campaigns/follow-ups | 1 | 1 | 60 s | cron singleton |
 | `followup.remind` | notify about due/overdue follow-ups | 2 | 3 | 30 s | `remind:{followUpId}:{day}` |

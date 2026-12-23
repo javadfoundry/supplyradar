@@ -10,6 +10,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/select";
 import { formatDate, formatNumber, t } from "@/i18n";
 import { listCities, listProducts } from "@/modules/catalog";
+import { listCampaigns } from "@/modules/discovery";
+import { LEAD_STATUSES, leadFilter, listLeads } from "@/modules/leads";
 import { getBoard, listAddable } from "@/modules/pipeline";
 import type { SUPPLIER_TYPES } from "@/modules/projects";
 import { compareQuotes } from "@/modules/quotes";
@@ -109,12 +111,65 @@ export default async function ProjectPage({
         <Overview data={data} canEdit={canEdit} ctx={ctx} />
       ) : tab === "suppliers" ? (
         <Suppliers projectId={project.id} archived={archived} ctx={ctx} />
+      ) : tab === "campaigns" ? (
+        <Campaigns projectId={project.id} ctx={ctx} />
+      ) : tab === "leads" ? (
+        <Leads projectId={project.id} ctx={ctx} />
       ) : tab === "quotes" ? (
         <Quotes data={data} archived={archived} ctx={ctx} />
       ) : (
         <EmptyState title={t(`projectTab.${tab}`)} description={t("projects.tabNotImplemented")} />
       )}
     </div>
+  );
+}
+
+type ViewerCtx = Awaited<ReturnType<typeof requireViewer>>["ctx"];
+
+async function Campaigns({ projectId, ctx }: { projectId: string; ctx: ViewerCtx }) {
+  const all = await listCampaigns(getDatabase(), ctx);
+  const mine = all.filter((c) => c.campaign.projectId === projectId);
+  return (
+    <div className="space-y-2 text-sm">
+      <Link href="/discovery" className="text-primary underline">
+        {t("discovery.newCampaign")}
+      </Link>
+      {mine.length === 0 ? <p>{t("discovery.noCampaigns")}</p> : null}
+      <ul className="space-y-1">
+        {mine.map(({ campaign }) => (
+          <li key={campaign.id}>
+            <Link href={`/discovery/${campaign.id}`} className="text-primary underline">
+              {campaign.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+async function Leads({ projectId, ctx }: { projectId: string; ctx: ViewerCtx }) {
+  const database = getDatabase();
+  const counts = await Promise.all(
+    LEAD_STATUSES.map(async (status) => ({
+      status,
+      total: (await listLeads(database, ctx, leadFilter.parse({ status, projectId }))).total,
+    })),
+  );
+  return (
+    <ul data-testid="project-leads" className="space-y-1 text-sm">
+      {counts.map(({ status, total }) => (
+        <li key={status}>
+          <Link
+            href={`/leads?status=${status}&projectId=${projectId}`}
+            className="text-primary underline"
+          >
+            {t(`leads.status.${status}`)}
+          </Link>
+          : {formatNumber(total)}
+        </li>
+      ))}
+    </ul>
   );
 }
 

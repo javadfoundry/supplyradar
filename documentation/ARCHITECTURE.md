@@ -166,6 +166,9 @@ Each arrow that is a queue boundary is a separate retryable, idempotent job. See
 | 028 | Exports are built in the request: written to a temporary file, audited, streamed, deleted. No `export.generate` job or `export_jobs` table | A list export is bounded and fast enough; nothing to store, expire or poll | A very large export holds one request open; move to a job if that hurts |
 | 029 | Upload and download use route handlers with their own same-origin check | Server actions cap bodies at 1 MB and cannot return attachments | Each new mutating route must repeat the check |
 | 030 | Import rows stay in `import_rows` until committed; duplicates are matched by exact contact key, then exact normalized name | Nothing unconfirmed enters the CRM; trigram matching per row is too slow at 100k rows | Imports do not warn about merely similar names |
+| 031 | One `discovery.run` job plans, searches and ingests, instead of the plan/search/extract/dedupe/score queues | Each step is already resumable from task status and the raw-result uniqueness; fewer moving parts | One run is processed serially; split the queues when a slow source makes that matter |
+| 032 | Extraction and resolution run in the transaction that stores the raw result, serialized per workspace by an advisory lock | Two copies of one business cannot both become leads; re-running never half-applies | Ingestion does not parallelize within a workspace |
+| 033 | The source URL is kept as provenance but not read as a claim about the business | A listing site or channel address would mark every post on it as the same business | A lead captured with a profile link needs the handle in the text too |
 
 ## 7. Cross-cutting concerns
 

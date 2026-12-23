@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 import { followUps, interactions, notes, supplierRatings } from "@/db/schema/crm";
+import { supplierSources } from "@/db/schema/discovery";
 import { projectSuppliers, quotes, stageTransitions } from "@/db/schema/pipeline";
 import {
   addresses,
@@ -119,7 +120,15 @@ export async function mergeSuppliers(
           .where(eq(contactPoints.id, c.id));
       }
     }
-    for (const table of [addresses, supplierOfferings, notes, interactions, followUps, quotes]) {
+    for (const table of [
+      addresses,
+      supplierOfferings,
+      supplierSources,
+      notes,
+      interactions,
+      followUps,
+      quotes,
+    ]) {
       await tx.update(table).set({ supplierId: winnerId }).where(eq(table.supplierId, loserId));
     }
     const tagRows = await tx

@@ -13,6 +13,17 @@ export const heartbeatQueue = defineQueue({
   concurrency: 1,
 });
 
+export const discoveryQueue = defineQueue({
+  name: "discovery.run",
+  scope: "tenant",
+  data: z.object({ runId: z.uuid() }),
+  retryLimit: 3,
+  retryDelay: 30,
+  retryBackoff: true,
+  expireInSeconds: 30 * 60,
+  concurrency: 1,
+});
+
 export const importQueue = defineQueue({
   name: "import.process",
   scope: "tenant",
@@ -26,5 +37,6 @@ export const importQueue = defineQueue({
 
 export const QUEUES: readonly QueueDefinition<never>[] = [
   importQueue as unknown as QueueDefinition<never>,
+  discoveryQueue as unknown as QueueDefinition<never>,
   heartbeatQueue as unknown as QueueDefinition<never>,
 ];

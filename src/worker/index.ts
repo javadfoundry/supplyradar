@@ -2,6 +2,7 @@
 import { utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import path from "node:path";
+import { registerDiscoveryHandler } from "@/modules/discovery/handler";
 import { registerImportHandler } from "@/modules/io/handler";
 import {
   beat,
@@ -52,6 +53,7 @@ await registerHandler({ boss, database, log }, heartbeatQueue, async () => {
   await recordHeartbeatJob(database.db, workerId);
   await pruneHeartbeats(database.db);
 });
+await registerDiscoveryHandler({ boss, database, log });
 await registerImportHandler({ boss, database, log, storage: getStorage() });
 await boss.schedule(heartbeatQueue.name, "* * * * *", {}, { tz: "Asia/Tehran" });
 await boss.send(heartbeatQueue.name, {}, { singletonKey: "startup" });

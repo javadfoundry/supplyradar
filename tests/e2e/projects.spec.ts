@@ -51,7 +51,7 @@ test("catalog → create project → products and cities → archive", async ({ 
   await expect(page.getByText(t("projectStatus.active"), { exact: true })).toBeVisible();
   await expect(page.getByTestId("project-city")).toHaveCount(1);
 
-  await page.getByRole("link", { name: t("projectTab.leads") }).click();
+  await page.getByRole("link", { name: t("projectTab.activity"), exact: true }).click();
   await expect(page.getByText(t("projects.tabNotImplemented"))).toBeVisible();
   await page.getByRole("link", { name: t("projectTab.overview") }).click();
 

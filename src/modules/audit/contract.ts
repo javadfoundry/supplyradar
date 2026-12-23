@@ -39,6 +39,15 @@ export const AUDIT_ACTIONS = [
   "import.commit",
   "export.run",
   "workspace.export",
+  "campaign.create",
+  "campaign.update",
+  "campaign.run",
+  "campaign.cancel",
+  "lead.capture",
+  "lead.update",
+  "lead.approve",
+  "lead.reject",
+  "lead.merge",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

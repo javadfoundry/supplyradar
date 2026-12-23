@@ -84,35 +84,38 @@ export async function addToPipeline(
 ) {
   assertCan(ctx, "pipeline:move");
   const { projectId, supplierId } = addToPipelineInput.parse(input);
-  return database.withWorkspace(ctx, async (tx) => {
-    await assertOpenProject(tx, projectId);
-    await lockSupplier(tx, supplierId);
-    const [existing] = await tx
-      .select({ id: projectSuppliers.id })
-      .from(projectSuppliers)
-      .where(
-        and(eq(projectSuppliers.projectId, projectId), eq(projectSuppliers.supplierId, supplierId)),
-      );
-    if (existing) return { id: existing.id };
-    const [first] = await tx
-      .select()
-      .from(pipelineStages)
-      .orderBy(asc(pipelineStages.position))
-      .limit(1);
-    if (!first) throw new NotFound("No pipeline stages");
-    const id = uuidv7();
-    await tx
-      .insert(projectSuppliers)
-      .values({ id, workspaceId: ctx.workspaceId, projectId, supplierId, stageId: first.id });
-    await record(tx, ctx, id, null, first.id);
-    await recordAudit(tx, ctx, {
-      action: "pipeline.add",
-      entityType: "supplier",
-      entityId: supplierId,
-      diff: { projectId, stage: first.name },
-    });
-    return { id };
+  return database.withWorkspace(ctx, (tx) => placeSupplier(tx, ctx, projectId, supplierId));
+}
+
+/** The same, inside a transaction the caller already holds. */
+export async function placeSupplier(tx: Tx, ctx: Ctx, projectId: string, supplierId: string) {
+  await assertOpenProject(tx, projectId);
+  await lockSupplier(tx, supplierId);
+  const [existing] = await tx
+    .select({ id: projectSuppliers.id })
+    .from(projectSuppliers)
+    .where(
+      and(eq(projectSuppliers.projectId, projectId), eq(projectSuppliers.supplierId, supplierId)),
+    );
+  if (existing) return { id: existing.id };
+  const [first] = await tx
+    .select()
+    .from(pipelineStages)
+    .orderBy(asc(pipelineStages.position))
+    .limit(1);
+  if (!first) throw new NotFound("No pipeline stages");
+  const id = uuidv7();
+  await tx
+    .insert(projectSuppliers)
+    .values({ id, workspaceId: ctx.workspaceId, projectId, supplierId, stageId: first.id });
+  await record(tx, ctx, id, null, first.id);
+  await recordAudit(tx, ctx, {
+    action: "pipeline.add",
+    entityType: "supplier",
+    entityId: supplierId,
+    diff: { projectId, stage: first.name },
   });
+  return { id };
 }
 
 export async function moveStage(

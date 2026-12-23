@@ -25,7 +25,7 @@ export const PRODUCT_FIELDS = ["name", "category", "unit", "description"] as con
 export type SupplierField = (typeof SUPPLIER_FIELDS)[number];
 
 export const fieldsOf = (kind: ImportKind): readonly string[] =>
-  kind === "suppliers" ? SUPPLIER_FIELDS : PRODUCT_FIELDS;
+  kind === "products" ? PRODUCT_FIELDS : SUPPLIER_FIELDS;
 export const fieldLabel = (field: string) => t(`io.field.${field}` as MessageKey);
 
 /** A header matches a field by its Persian label or its English key. */

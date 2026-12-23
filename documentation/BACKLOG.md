@@ -83,19 +83,19 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 **E5-S7 Workspace data export (backup-style)** ✅ — AC: zip of CSV/JSON for all entities by Owner/Admin. (P1)
 
 ## E6 — Discovery Engine (P6)
-**E6-S1 Campaign model & UI** — AC: create/edit/draft/ready; config Zod versioned.
-**E6-S2 Keyword rules** — AC: deterministic expansion with templates/lexicon; user approval UI; tests on Persian examples.
-**E6-S3 Planner & tasks** — AC: idempotent task creation; budgets; blocked tasks for non-permitted connectors.
-**E6-S4 Connector framework** — AC: interface, registry, policy record mandatory, status badges; stubs for unimplemented sources marked **Not Implemented**.
-**E6-S5 Raw results** — AC: immutable (no UPDATE grant), unique on source+hash; retention job.
-**E6-S6 Deterministic extraction** — AC: phones/emails/URLs/social/JSON-LD/contact-page extractor with evidence spans; fixtures from real-like Persian pages.
-**E6-S7 Entity resolution** — AC: blocking + scoring + thresholds; golden duplicate set precision/recall reported; shared-switchboard rule.
-**E6-S8 Leads & review queue** — AC: filters, bulk actions, reasons, rejection fingerprint, audit.
-**E6-S9 Promotion** — AC: single transaction; provenance rows; race-safe re-dedupe; conflict path tested.
-**E6-S10 Manual capture** — AC: paste URL/text → lead via same pipeline; works with AI off.
-**E6-S13 Forward-to-capture bots (P1)** — AC: own Telegram bot (long polling) and Bale bot accept forwarded messages/links from authorized workspace members only (linked by a one-time code); content goes through Capture; bot tokens encrypted; no reading of channels the bot is not messaged from; recorded-fixture contract tests.
-**E6-S11 `file-import` connector** — AC: import as leads or suppliers selectable.
-**E6-S12 Run reports** — AC: stats per connector, blocked/failed reasons, new vs duplicate counts.
+**E6-S1 Campaign model & UI** ✅ — AC: create/edit/draft/ready; config Zod versioned.
+**E6-S2 Keyword rules** ✅ — AC: deterministic expansion with templates/lexicon; user approval UI; tests on Persian examples.
+**E6-S3 Planner & tasks** ✅ — AC: idempotent task creation; budgets; blocked tasks for non-permitted connectors.
+**E6-S4 Connector framework** ✅ — AC: interface, registry, policy record mandatory, status badges; stubs for unimplemented sources marked **Not Implemented**.
+**E6-S5 Raw results** (retention job pending, E8) — AC: immutable (no UPDATE grant), unique on source+hash; retention job.
+**E6-S6 Deterministic extraction** ✅ — AC: phones/emails/URLs/social/JSON-LD/contact-page extractor with evidence spans; fixtures from real-like Persian pages.
+**E6-S7 Entity resolution** ✅ — AC: blocking + scoring + thresholds; golden duplicate set precision/recall reported; shared-switchboard rule.
+**E6-S8 Leads & review queue** (partial: bulk approve and source/city filters pending) — AC: filters, bulk actions, reasons, rejection fingerprint, audit.
+**E6-S9 Promotion** ✅ — AC: single transaction; provenance rows; race-safe re-dedupe; conflict path tested.
+**E6-S10 Manual capture** ✅ — AC: paste URL/text → lead via same pipeline; works with AI off.
+**E6-S13 Forward-to-capture bots (P1)** (not started) — AC: own Telegram bot (long polling) and Bale bot accept forwarded messages/links from authorized workspace members only (linked by a one-time code); content goes through Capture; bot tokens encrypted; no reading of channels the bot is not messaged from; recorded-fixture contract tests.
+**E6-S11 `file-import` connector** ✅ — AC: import as leads or suppliers selectable.
+**E6-S12 Run reports** ✅ — AC: stats per connector, blocked/failed reasons, new vs duplicate counts.
 
 ## E7 — Connectors (P7)
 **E7-S1 [S] Apify feasibility** — AC: account creation/payment confirmed by the owner; 2 Actors (Maps, Search) tried with Persian/Iran queries; coverage, fields, cost per 1k recorded in `INTEGRATIONS.md` §10; default Actor IDs chosen.
