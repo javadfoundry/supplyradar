@@ -16,7 +16,7 @@ export interface Connector {
     termsReviewedAt?: string;
     notes: string;
   };
-  capabilities: { search: boolean; ingestFile: boolean; manualCapture: boolean };
+  capabilities: { search: boolean; ingestFile: boolean; manualCapture: boolean; fetchPage?: true };
   search?(
     task: { query: string; cityCode: string | null },
     signal: AbortSignal,
@@ -53,6 +53,16 @@ export const CONNECTORS: readonly Connector[] = [
       notes: "A person uploads a spreadsheet.",
     },
     capabilities: { search: false, ingestFile: true, manualCapture: false },
+  },
+  {
+    id: "company-site",
+    policy: {
+      status: "implemented",
+      accessMode: "public_web",
+      automationAllowed: true,
+      notes: "A business's own pages; robots.txt is evaluated per site at read time.",
+    },
+    capabilities: { search: false, ingestFile: false, manualCapture: false, fetchPage: true },
   },
   unavailable("web-search", "not_implemented", "Phase 7 (E7-S4)."),
   unavailable("google-maps", "not_implemented", "Phase 7 (E7-S4)."),

@@ -57,3 +57,33 @@ test("campaign → keywords → run; capture → review → supplier; reject", a
   await page.getByRole("button", { name: t("leads.rejectSelected") }).click();
   await expect(page.getByText(t("leads.none"))).toBeVisible();
 });
+
+test("website read: platform refused at once, unreachable site reported by the worker", async ({
+  page,
+}) => {
+  await page.goto("/register");
+  await page.getByLabel(t("auth.name")).fill("پژوهشگر");
+  await page.getByLabel(t("auth.email")).fill(`site-${randomUUID()}@example.com`);
+  await page.getByLabel(t("auth.password")).fill("correct-horse-battery");
+  await page.getByRole("button", { name: t("auth.register") }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await page.getByLabel(t("workspace.name")).fill("فضای سایت");
+  await page.getByRole("button", { name: t("workspace.create") }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goto("/discovery");
+  const url = page.getByLabel(t("site.url"));
+  await url.fill("https://divar.ir/v/x");
+  await page.getByRole("button", { name: t("site.submit") }).click();
+  await expect(page.getByText(t("site.reason.platform"))).toBeVisible();
+
+  // `.invalid` never resolves, so no outside network is involved.
+  await url.fill("shop.invalid");
+  await page.getByRole("button", { name: t("site.submit") }).click();
+  const reads = page.getByTestId("site-reads");
+  await expect(reads).toContainText("shop.invalid");
+  await expect(async () => {
+    await page.reload();
+    await expect(reads).toContainText(t("site.reason.network"), { timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
+});

@@ -99,15 +99,15 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 
 ## E7 — Connectors (P7)
 **E7-S1 [S] Apify feasibility** — AC: account creation/payment confirmed by the owner; 2 Actors (Maps, Search) tried with Persian/Iran queries; coverage, fields, cost per 1k recorded in `INTEGRATIONS.md` §10; default Actor IDs chosen.
-**E7-S2 `company-site` connector** — AC: robots.txt, rate limit, page cap, SSRF guard, extraction; contract tests.
-**E7-S3 SSRF-safe HTTP client** — AC: security tests in `SECURITY.md` §12.3 pass.
+**E7-S2 `company-site` connector** — AC: robots.txt, rate limit, page cap, SSRF guard, extraction; contract tests. ✅ (sitemap pages not yet read)
+**E7-S3 SSRF-safe HTTP client** — AC: security tests in `SECURITY.md` §12.3 pass. ✅ (no outbound proxy)
 **E7-S4 `apify-google-search` + `apify-google-maps` connectors** — AC: encrypted token; configurable Actor IDs; `maxItems` + max-charge per task; polling with timeout; mappers with recorded-dataset contract tests; budget enforcement; cost in run report; `search-operator` templates (`site:`) in planner; honest badge. If E7-S1 fails they remain **Not Implemented**.
 **E7-S5 [S] Neshan (and other Iranian POI APIs)** — AC: docs/terms recorded; implement only if permitted.
 **E7-S6 [S] Basalam / Baskol review** — AC: access mode and terms recorded; decision.
 **E7-S8 [S] Divar Kenar** — AC: docs/terms read, app registered, permitted reads documented in `INTEGRATIONS.md` §4; connector implemented only for permitted operations, otherwise stays Manual only.
 **E7-S9 [S] Uniom messenger gateway** — AC: docs/terms/pricing read; decide whether `NotificationChannel` and capture bots use Uniom (multi-messenger) or direct Telegram/Bale APIs; record decision.
-**E7-S7 Connector settings UI** — AC: enable/disable, encrypted credentials, health check, honest badges, terms acknowledgement stored.
-**E7-S8 Global kill switch** — AC: `CONNECTORS_DISABLED` env and per-workspace disable respected by planner and worker.
+**E7-S7 Connector settings UI** — AC: enable/disable, encrypted credentials, health check, honest badges, terms acknowledgement stored. ◐ enable/disable and deny list only
+**E7-S8 Global kill switch** — AC: `CONNECTORS_DISABLED` env and per-workspace disable respected by planner and worker. ✅
 
 ## E8 — Automation (P8)
 **E8-S1 Scheduling** — AC: cron campaigns, `schedule.tick`, no double start with 2 workers (test).

@@ -31,6 +31,7 @@ export interface AuditEntry {
     | "import_batch"
     | "export"
     | "campaign"
+    | "connector"
     | "lead";
   entityId?: string;
   diff?: Record<string, unknown>;

@@ -165,6 +165,7 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
       "campaign_runs", // discovery tables: covered in discovery.test.ts
       "campaigns",
       "categories", // catalog and project tables: covered in projects.test.ts
+      "connector_configs", // site.test.ts
       "contact_points",
       "duplicate_candidates",
       "files", // import tables: covered in io.test.ts
@@ -188,6 +189,7 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
       "raw_results",
       "saved_views",
       "search_tasks",
+      "site_fetches", // site.test.ts
       "stage_transitions",
       "supplier_categories",
       "supplier_merges",

@@ -169,6 +169,8 @@ Each arrow that is a queue boundary is a separate retryable, idempotent job. See
 | 031 | One `discovery.run` job plans, searches and ingests, instead of the plan/search/extract/dedupe/score queues | Each step is already resumable from task status and the raw-result uniqueness; fewer moving parts | One run is processed serially; split the queues when a slow source makes that matter |
 | 032 | Extraction and resolution run in the transaction that stores the raw result, serialized per workspace by an advisory lock | Two copies of one business cannot both become leads; re-running never half-applies | Ingestion does not parallelize within a workspace |
 | 033 | The source URL is kept as provenance but not read as a claim about the business | A listing site or channel address would mark every post on it as the same business | A lead captured with a profile link needs the handle in the text too |
+| 034 | Outbound page reads use one client on `node:http`/`node:https` that validates the address inside the socket's own DNS lookup, without connection pooling | The address that is checked is the one connected to; no extra dependency, and no `cheerio` while extraction is rule-based | An outbound proxy is required, or DOM-level extraction is needed |
+| 035 | Company websites are read only by the worker (`discovery.site` job, one row in `site_fetches` per request); off switches are `CONNECTORS_DISABLED`, `SITE_DENY_LIST` and per-workspace `connector_configs` | The web process never fetches; refusals are visible to the person who asked | A synchronous preview is needed |
 
 ## 7. Cross-cutting concerns
 

@@ -25,6 +25,7 @@ Long-running work runs in a separate **worker process**, survives restarts, neve
 |---|---|---|---|---|---|
 | `campaign.plan` | build tasks from campaign config | 2 | 3, exp. 30 s | 5 min | `plan:{runId}` |
 | `discovery.run` | plan one campaign run, execute permitted tasks, ingest results (ADR 031) | 1 per worker | 3, exp. 30 s | 30 min | `discovery:{runId}` |
+| `discovery.site` | read one company website and ingest it | 1 per worker | 2, exp. 30 s | 5 min | `site:{host}` |
 | `import.process` | parse / validate / commit one import batch | 1 per worker | 2 | 30 min (chunked, resumable) | `import:{batchId}:{phase}` |
 | `schedule.tick` | find due scheduled campaigns/follow-ups | 1 | 1 | 60 s | cron singleton |
 | `followup.remind` | notify about due/overdue follow-ups | 2 | 3 | 30 s | `remind:{followUpId}:{day}` |

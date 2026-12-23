@@ -39,6 +39,7 @@ export const AUDIT_ACTIONS = [
   "import.commit",
   "export.run",
   "workspace.export",
+  "connector.update",
   "campaign.create",
   "campaign.update",
   "campaign.run",

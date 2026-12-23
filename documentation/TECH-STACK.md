@@ -32,7 +32,7 @@ Versions below are the **latest published versions seen on the npm registry on 2
 | Kanban | @dnd-kit | core 6.x |
 | Charts | Recharts (via shadcn chart wrapper) | 3.x |
 | Excel / CSV | exceljs (xlsx, streaming) · csv-parse / csv-stringify (csv) | 4.4.x |
-| HTML parsing | cheerio; Node built-in `fetch` (undici) behind an SSRF guard | 1.x |
+| HTML parsing | rule-based for now (`cheerio` deferred); `node:http`/`node:https` behind an SSRF guard (ADR 034) | — |
 | Phone normalization | libphonenumber-js | 1.13.x |
 | Logging | pino (JSON to stdout) | 10.x |
 | Testing | Vitest (unit+integration, real Postgres) · Playwright (few E2E) | 5.x / 1.66.x |

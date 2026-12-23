@@ -2,7 +2,8 @@
 import { utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import path from "node:path";
-import { registerDiscoveryHandler } from "@/modules/discovery/handler";
+import { registerDiscoveryHandler, registerSiteHandler } from "@/modules/discovery/handler";
+import { operatorPolicy, userAgent } from "@/modules/discovery/site";
 import { registerImportHandler } from "@/modules/io/handler";
 import {
   beat,
@@ -15,6 +16,7 @@ import {
 } from "@/modules/jobs";
 import { createDatabase } from "@/platform/db";
 import { getEnv } from "@/platform/env";
+import { createHttpClient } from "@/platform/http";
 import { uuidv7 } from "@/platform/ids";
 import { getLogger } from "@/platform/logger";
 import { getStorage } from "@/platform/storage";
@@ -53,7 +55,12 @@ await registerHandler({ boss, database, log }, heartbeatQueue, async () => {
   await recordHeartbeatJob(database.db, workerId);
   await pruneHeartbeats(database.db);
 });
-await registerDiscoveryHandler({ boss, database, log });
+const operator = operatorPolicy(env);
+await registerDiscoveryHandler({ boss, database, log }, { disabled: operator.disabled });
+await registerSiteHandler(
+  { boss, database, log },
+  { operator, http: createHttpClient({ userAgent: userAgent(env.APP_URL) }) },
+);
 await registerImportHandler({ boss, database, log, storage: getStorage() });
 await boss.schedule(heartbeatQueue.name, "* * * * *", {}, { tz: "Asia/Tehran" });
 await boss.send(heartbeatQueue.name, {}, { singletonKey: "startup" });

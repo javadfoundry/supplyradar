@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { ZodError } from "zod";
 import { type MessageKey, t } from "@/i18n";
 import {
   addKeyword,
@@ -14,8 +15,12 @@ import {
   captureInput,
   generateKeywords,
   keywordInput,
+  operatorPolicy,
+  requestSiteFetch,
   runIdInput,
   saveCampaign,
+  saveSiteSettings,
+  siteRequestInput,
   startRun,
 } from "@/modules/discovery";
 import { getBoss } from "@/modules/jobs";
@@ -35,7 +40,7 @@ import {
 import { requireViewer } from "@/platform/auth";
 import { getDatabase } from "@/platform/db";
 import { getEnv } from "@/platform/env";
-import { Conflict } from "@/platform/errors";
+import { Conflict, DomainError } from "@/platform/errors";
 import { type FormState, formError } from "./form-state";
 import { runAction } from "./run-action";
 
@@ -176,4 +181,42 @@ export async function dismissDuplicateAction(_: FormState, data: FormData): Prom
     (database, ctx, i) => dismissDuplicate(database, ctx, i),
     leadOptions,
   );
+}
+
+export async function requestSiteAction(_: FormState, data: FormData): Promise<FormState> {
+  const { ctx } = await requireViewer();
+  const input = siteRequestInput.safeParse(fields(data));
+  if (!input.success) return { error: t("error.code.validation_failed") };
+  try {
+    const env = getEnv();
+    await requestSiteFetch(
+      getDatabase(),
+      await getBoss(env.DATABASE_URL),
+      ctx,
+      input.data,
+      operatorPolicy(env),
+    );
+  } catch (e) {
+    if (e instanceof DomainError && e.details?.site) {
+      return { error: t(`site.reason.${String(e.details.site)}` as MessageKey) };
+    }
+    return formError(e);
+  }
+  revalidatePath("/discovery");
+  return {};
+}
+
+export async function saveSiteSettingsAction(_: FormState, data: FormData): Promise<FormState> {
+  const { ctx } = await requireViewer();
+  try {
+    await saveSiteSettings(getDatabase(), ctx, {
+      enabled: data.get("enabled") === "on",
+      deny: String(data.get("deny") ?? ""),
+    });
+  } catch (e) {
+    if (e instanceof ZodError) return { error: t("error.code.validation_failed") };
+    return formError(e);
+  }
+  revalidatePath("/discovery");
+  return {};
 }

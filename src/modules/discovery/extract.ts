@@ -43,6 +43,10 @@ const stripTags = (html: string) =>
   html
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<a\b[^>]*href=["'](?:tel|mailto):([^"']+)["'][^>]*>/gi, " $1 ")
+    .replace(
+      /<a\b[^>]*href=["'](https?:\/\/(?:www\.)?(?:instagram\.com|t\.me|ble\.ir|eitaa\.com)\/[^"']+)["'][^>]*>/gi,
+      " $1 ",
+    )
     .replace(/<\/(p|div|li|h\d|tr)>|<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")

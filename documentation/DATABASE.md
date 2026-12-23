@@ -119,7 +119,8 @@ The `workspace_id` of all other tables equals `organization.id`.
 | `lead_contact_points` | same shape as `contact_points` but for leads; `(lead_id, kind, value_norm)` unique. |
 | `lead_evidence` | `lead_id, raw_result_id, field, value, span_start, span_end, snippet text, extractor (rule/ai), extractor_version`. A field without evidence cannot be shown as "verified". |
 | `duplicate_candidates` | `a_type, a_id, b_type, b_id, score, reasons jsonb, status (open/merged/dismissed)`. Unique unordered pair. |
-| `connector_configs` | `connector_id, enabled, credentials_encrypted bytea, settings jsonb, tos_ack_by/at`. Unique `(workspace_id, connector_id)`. |
+| `connector_configs` | `connector_id, enabled, settings jsonb (deny list), updated_by/at`. Unique `(workspace_id, connector_id)`. No row = enabled. `credentials_encrypted` and `tos_ack_by/at` arrive with the first connector that needs them. |
+| `site_fetches` | `url, campaign_id, status, outcome (ingest result or refusal code), pages, lead_id, requested_by`. One per requested website read. |
 | `rate_limit_buckets` | `key (e.g. connector:host), tokens, refilled_at`. Shared by workspaces for global host politeness (this table is **global**, no RLS; contains no tenant data). |
 
 ### 3.6 Platform

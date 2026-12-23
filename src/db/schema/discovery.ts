@@ -313,3 +313,46 @@ export const supplierSources = pgTable(
     }).onDelete("cascade"),
   ],
 );
+
+/** Per-workspace switch and settings of a connector. No row = enabled with defaults. */
+export const connectorConfigs = pgTable(
+  "connector_configs",
+  {
+    id: uuid("id").primaryKey(),
+    workspaceId: workspaceId(),
+    connectorId: text("connector_id").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    settings: jsonb("settings").$type<{ deny?: string[] }>().notNull().default({}),
+    updatedBy: person("updated_by"),
+    updatedAt: at("updated_at").notNull().defaultNow(),
+  },
+  (t) => [unique("connector_configs_uq").on(t.workspaceId, t.connectorId)],
+);
+
+/** One requested read of a company website, and what came of it. */
+export const siteFetches = pgTable(
+  "site_fetches",
+  {
+    id: uuid("id").primaryKey(),
+    workspaceId: workspaceId(),
+    campaignId: uuid("campaign_id"),
+    url: text("url").notNull(),
+    status: text("status").$type<"queued" | "done" | "failed">().notNull().default("queued"),
+    /** An ingest outcome when done, a refusal code when failed. */
+    outcome: text("outcome"),
+    pages: integer("pages").notNull().default(0),
+    leadId: uuid("lead_id"),
+    requestedBy: person("requested_by"),
+    createdAt: createdAt(),
+    finishedAt: at("finished_at"),
+  },
+  (t) => [
+    index("site_fetches_ws_created_idx").on(t.workspaceId, t.createdAt),
+    ofCampaign("site_fetches_campaign_fk", t.workspaceId as never, t.campaignId as never),
+    foreignKey({
+      name: "site_fetches_lead_fk",
+      columns: [t.workspaceId, t.leadId],
+      foreignColumns: [leads.workspaceId, leads.id],
+    }).onDelete("cascade"),
+  ],
+);

@@ -81,6 +81,8 @@ Behaviour: robots.txt check → SSRF-safe fetch → extract (JSON-LD, `tel:`/`ma
 Out of scope: login-gated pages, forms, CAPTCHAs, JS-only rendering (reported as `needs_manual_capture`).
 Policy record: `accessMode: public_web`, `automationAllowed: true`, `termsReviewedAt: n/a (per-site robots.txt evaluated at runtime)`; domains can be added to a workspace/global **deny list**.
 
+Status (Phase 7): **Implemented** for a URL a person enters; robots.txt is read per request (not cached across reads). Not yet: sitemap pages, `Crawl-delay`, outbound proxy, automatic reads of URLs found by import or capture. Platforms with their own terms (Divar, Instagram, Telegram and the like) are never fetched.
+
 ## 7. Excel/CSV connector (`file-import`)
 See PRD FR-IO. Produces `RawItem` per row with `source = file name + row no`, so imported rows get the same evidence/dedupe/review path as discovered ones **or** go directly to CRM import (workspace chooses "import as leads" vs "import as suppliers").
 

@@ -256,7 +256,7 @@ export async function cancelRun(database: Database, ctx: Ctx, runId: string) {
 }
 
 /** Product words to look for in captured text. */
-async function termsFor(tx: Tx, campaignId: string | undefined) {
+export async function termsFor(tx: Tx, campaignId: string | undefined) {
   if (campaignId) {
     const [campaign] = await tx.select().from(campaigns).where(eq(campaigns.id, campaignId));
     if (!campaign) throw new NotFound("Campaign not found");

@@ -15,6 +15,10 @@ const schema = z.object({
     .string()
     .refine((v) => /^postgres(ql)?:\/\//.test(v), { message: "must be a postgres:// URL" }),
   APP_ENCRYPTION_KEY: base64Key32,
+  /** Kill switch: comma-separated connector ids that nobody on this server may use. */
+  CONNECTORS_DISABLED: z.string().default(""),
+  /** Comma-separated domains that are never fetched, for every workspace. */
+  SITE_DENY_LIST: z.string().default(""),
 });
 
 export type Env = z.infer<typeof schema>;
