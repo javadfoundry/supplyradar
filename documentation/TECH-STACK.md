@@ -124,6 +124,7 @@ Font: **Dastkhat Bar** variable (SIL OFL 1.1, from github.com/dastyar-io/dastkha
 - **TanStack Query** is *not* adopted initially; polling for job progress uses a small client hook + route handler. Revisit if client caching needs grow.
 
 ### 3.11 Excel / CSV
+- `archiver` 7.0.1: the zip of the workspace export (already a dependency of `exceljs`).
 - `exceljs`: streaming reader and writer (memory-safe for large files), MIT, maintained enough for our needs.
 - Rejected: the `xlsx` (SheetJS) package from npm — the public npm build is stale (0.18.5) with published security advisories; its maintained build is distributed outside npm.
 - CSV via `csv-parse`/`csv-stringify` (streaming, strict, handles BOM and Persian encodings; we detect and convert Windows-1256 when needed).

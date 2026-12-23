@@ -27,7 +27,9 @@ export interface AuditEntry {
     | "category"
     | "product"
     | "project"
-    | "supplier";
+    | "supplier"
+    | "import_batch"
+    | "export";
   entityId?: string;
   diff?: Record<string, unknown>;
 }

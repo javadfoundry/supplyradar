@@ -35,6 +35,10 @@ export const AUDIT_ACTIONS = [
   "pipeline.remove",
   "quote.create",
   "quote.delete",
+  "import.upload",
+  "import.commit",
+  "export.run",
+  "workspace.export",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

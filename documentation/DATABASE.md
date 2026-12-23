@@ -128,10 +128,9 @@ The `workspace_id` of all other tables equals `organization.id`.
 |---|---|
 | `worker_heartbeats` | **Global** (no tenant data): `worker_id, hostname, started_at, last_seen_at, last_job_at`. |
 | `job_runs` | Tenant-scoped history: `queue, pg_boss_job_id, entity_type/id, status, attempt, started_at, finished_at, error, progress jsonb`. |
-| `import_batches` | `kind (suppliers/contacts/products), file_id, status, mapping jsonb, stats jsonb, created_by`. |
-| `import_rows` | staging: `batch_id, row_no, raw jsonb, normalized jsonb, status (ok/error/duplicate/imported/skipped), errors jsonb, matched_supplier_id?`. |
-| `export_jobs` | `kind, filters jsonb, status, file_id, expires_at`. |
-| `files` | `storage_key, original_name, mime, size, sha256, kind, expires_at, uploaded_by`. |
+| `import_batches` | `kind (suppliers/products), file_id, status, headers, mapping jsonb, stats jsonb, error, created_by`. |
+| `import_rows` | staging: `batch_id, row_no, raw jsonb, normalized jsonb, status (pending/ok/error/duplicate/imported/skipped), action (create/merge/skip), errors jsonb, match_reason, matched_supplier_id?`. |
+| `files` | uploaded import files: `storage_key, original_name, format, size, sha256, expires_at, uploaded_by`. Exports are not stored (ADR 028). |
 | `notifications` | `user_id, kind, payload, read_at`. |
 | `notification_channels` | per-workspace outbound bot channels (Telegram/Bale/Eitaa) with encrypted token. |
 | `audit_events` | **Append-only**: `workspace_id, actor_id, actor_kind (user/system/worker), action, entity_type, entity_id, diff jsonb, request_id, ip, user_agent, at`. `wf_app` has INSERT+SELECT only. Partitioned monthly when large. |

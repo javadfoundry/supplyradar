@@ -164,7 +164,10 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
       "audit_events", // append-only: covered in members-audit.test.ts
       "categories", // catalog and project tables: covered in projects.test.ts
       "contact_points",
+      "files", // import tables: covered in io.test.ts
       "follow_ups", // CRM activity tables: covered in crm.test.ts
+      "import_batches",
+      "import_rows",
       "interactions",
       "job_runs",
       "notes",

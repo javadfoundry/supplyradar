@@ -268,7 +268,9 @@ describe("audit log (E2-S3)", () => {
     const { events } = await listAuditEvents(database, asOwner, auditFilter.parse({}));
     expect(new Set(events.map((e) => e.action))).toEqual(
       // Catalog and project actions are covered in projects.test.ts.
-      new Set(AUDIT_ACTIONS.filter((a) => /^(workspace|member)\./.test(a))),
+      new Set(
+        AUDIT_ACTIONS.filter((a) => /^(workspace|member)\./.test(a) && a !== "workspace.export"),
+      ),
     );
     for (const e of events) {
       expect(e.actorId, e.action).toBeTruthy();

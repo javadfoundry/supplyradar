@@ -66,8 +66,8 @@ function searchCondition(q: string, contacts: boolean, fuzzy: boolean): SQL | un
     : sql`(${words})`;
 }
 
-export async function listSuppliers(database: Database, ctx: Ctx, filter: SupplierFilter) {
-  assertCan(ctx, "supplier:read");
+/** The WHERE clause of a list filter, shared with the export. */
+export function supplierWhere(ctx: Ctx, filter: SupplierFilter) {
   const conditions: (SQL | undefined)[] = [
     filter.archived ? isNotNull(suppliers.archivedAt) : isNull(suppliers.archivedAt),
     filter.status ? eq(suppliers.status, filter.status) : undefined,
@@ -81,11 +81,16 @@ export async function listSuppliers(database: Database, ctx: Ctx, filter: Suppli
       ? sql`exists (select 1 from ${supplierCategories} sc join ${categories} c on c.id = sc.category_id where sc.supplier_id = ${suppliers.id} and c.path like (select path || '%' from ${categories} where id = ${filter.categoryId}))`
       : undefined,
   ];
-  const where = (fuzzy: boolean) =>
+  return (fuzzy: boolean) =>
     and(
       ...conditions,
       filter.q ? searchCondition(filter.q, can(ctx, "contact:read"), fuzzy) : undefined,
     );
+}
+
+export async function listSuppliers(database: Database, ctx: Ctx, filter: SupplierFilter) {
+  assertCan(ctx, "supplier:read");
+  const where = supplierWhere(ctx, filter);
   const order = {
     updated: [desc(suppliers.updatedAt), desc(suppliers.id)],
     created: [desc(suppliers.createdAt), desc(suppliers.id)],
@@ -99,7 +104,7 @@ export async function listSuppliers(database: Database, ctx: Ctx, filter: Suppli
     doNotContact: suppliers.doNotContact,
     city: sql<
       string | null
-    >`(select c.name_fa from ${addresses} a join ${cities} c on c.code = a.city_code where a.supplier_id = ${suppliers.id} order by a.created_at limit 1)`,
+    >`(select c.name_fa from ${addresses} a join ${cities} c on c.code = a.city_code where a.supplier_id = "suppliers"."id" order by a.created_at limit 1)`,
   };
   const offset = (filter.page - 1) * SUPPLIER_PAGE_SIZE;
   return database.withWorkspace(ctx, async (tx) => {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/auth/action-form";
 import { Field } from "@/components/auth/field";
+import { ExportLinks } from "@/components/io/export-links";
 import { CityPicker } from "@/components/projects/city-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,6 +85,9 @@ export default async function SuppliersPage({
           <Field label={t("views.name")} name="name" required />
         </ActionForm>
       </section>
+      {can(ctx, "export:run") ? (
+        <ExportLinks href={`/api/export/suppliers?${currentQuery}`} />
+      ) : null}
       {/* Remount when a saved view changes the address, so the fields show its values. */}
       <form key={currentQuery} method="get" className="flex flex-wrap items-center gap-2">
         <Input

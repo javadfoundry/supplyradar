@@ -24,7 +24,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "nav.suppliers", href: "/suppliers", implemented: true, icon: "suppliers" },
   { key: "nav.discovery", href: "/discovery", implemented: false, icon: "discovery" },
   { key: "nav.quotes", href: "/quotes", implemented: false, icon: "quotes" },
-  { key: "nav.import", href: "/import", implemented: false, icon: "import" },
+  { key: "nav.import", href: "/imports", implemented: true, icon: "import" },
   { key: "nav.audit", href: "/audit", implemented: true, icon: "audit" },
   { key: "nav.settings", href: "/settings", implemented: true, icon: "settings" },
 ];

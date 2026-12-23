@@ -1,5 +1,6 @@
 import { SettingsForm } from "@/components/settings/settings-form";
 import { TeamSection } from "@/components/settings/team-section";
+import { buttonVariants } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { assignableRoles, getSettings, getTeam } from "@/modules/workspace";
 import { requireViewer } from "@/platform/auth";
@@ -45,6 +46,19 @@ export default async function SettingsPage() {
             transfer: transferOwnershipAction,
           }}
         />
+      ) : null}
+      {can(ctx, "workspace:export") ? (
+        <section className="space-y-2">
+          <h2 className="font-semibold">{t("io.workspaceExport")}</h2>
+          <p className="text-sm text-muted-foreground">{t("io.workspaceExportHint")}</p>
+          <a
+            href="/api/export/workspace"
+            className={buttonVariants({ variant: "outline" })}
+            download
+          >
+            {t("io.workspaceExportButton")}
+          </a>
+        </section>
       ) : null}
     </div>
   );

@@ -29,8 +29,7 @@ Long-running work runs in a separate **worker process**, survives restarts, neve
 | `extract.lead` | extract from raw result | 4 | 3, exp. 30 s | 90 s (AI: 120 s) | `extract:{rawResultId}:{extractorVersion}` |
 | `dedupe.resolve` | entity resolution for a candidate | 2 (serialized per workspace key) | 5, exp. 10 s (lock conflicts) | 60 s | `dedupe:{candidateId}` |
 | `score.lead` | compute quality signals | 4 | 3 | 60 s | `score:{leadId}:{evidenceHash}` |
-| `import.process` | parse/validate/commit import batch | 1 per workspace | 2 | 30 min (streaming, checkpointed) | `import:{batchId}` |
-| `export.generate` | generate export/report file | 2 | 2 | 15 min | `export:{exportId}` |
+| `import.process` | parse / validate / commit one import batch | 1 per worker | 2 | 30 min (chunked, resumable) | `import:{batchId}:{phase}` |
 | `schedule.tick` | find due scheduled campaigns/follow-ups | 1 | 1 | 60 s | cron singleton |
 | `followup.remind` | notify about due/overdue follow-ups | 2 | 3 | 30 s | `remind:{followUpId}:{day}` |
 | `notify.send` | deliver notification to channel | 4 | 5, exp. 30 s | 30 s | `notify:{notificationId}` |

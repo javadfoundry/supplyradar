@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/auth/action-form";
 import { Field } from "@/components/auth/field";
+import { ExportLinks } from "@/components/io/export-links";
 import { Board } from "@/components/pipeline/board";
 import { QuotesTab } from "@/components/pipeline/quotes-tab";
 import { CityPicker } from "@/components/projects/city-picker";
@@ -336,16 +337,21 @@ async function Quotes({
     ...addable,
   ];
   return (
-    <QuotesTab
-      projectId={id}
-      groups={groups}
-      suppliers={suppliers}
-      products={data.products}
-      display={settings.currencyDisplay === "rial" ? "rial" : "toman"}
-      today={new Date().toISOString().slice(0, 10)}
-      canAdd={canAdd}
-      canDelete={!archived && can(ctx, "quote:update")}
-      actions={{ add: addQuoteAction, remove: deleteQuoteAction }}
-    />
+    <div className="space-y-3">
+      {can(ctx, "export:run") && groups.length > 0 ? (
+        <ExportLinks href={`/api/export/quotes?project=${id}`} />
+      ) : null}
+      <QuotesTab
+        projectId={id}
+        groups={groups}
+        suppliers={suppliers}
+        products={data.products}
+        display={settings.currencyDisplay === "rial" ? "rial" : "toman"}
+        today={new Date().toISOString().slice(0, 10)}
+        canAdd={canAdd}
+        canDelete={!archived && can(ctx, "quote:update")}
+        actions={{ add: addQuoteAction, remove: deleteQuoteAction }}
+      />
+    </div>
   );
 }

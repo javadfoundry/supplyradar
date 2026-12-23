@@ -55,6 +55,7 @@ export const suppliers = pgTable(
     index("suppliers_ws_status_idx").on(t.workspaceId, t.status),
     index("suppliers_ws_assignee_idx").on(t.workspaceId, t.assigneeId),
     index("suppliers_ws_name_idx").on(t.workspaceId, t.nameNorm),
+    index("suppliers_ws_match_idx").on(t.workspaceId, t.nameMatch),
     index("suppliers_ws_created_idx").on(t.workspaceId, t.createdAt),
     index("suppliers_search_trgm_idx").using("gin", t.searchText.op("gin_trgm_ops")),
     index("suppliers_name_match_trgm_idx").using("gin", t.nameMatch.op("gin_trgm_ops")),

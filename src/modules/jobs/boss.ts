@@ -25,3 +25,19 @@ export function createBoss(
     ...intervals,
   });
 }
+
+let sender: Promise<PgBoss> | undefined;
+
+/** The web process's shared instance: it only sends jobs. */
+export function getBoss(connectionString: string): Promise<PgBoss> {
+  sender ??= (async () => {
+    const boss = createBoss(connectionString);
+    boss.on("error", () => {});
+    await boss.start();
+    return boss;
+  })().catch((e) => {
+    sender = undefined;
+    throw e;
+  });
+  return sender;
+}

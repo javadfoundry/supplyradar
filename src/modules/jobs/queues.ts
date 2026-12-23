@@ -13,6 +13,18 @@ export const heartbeatQueue = defineQueue({
   concurrency: 1,
 });
 
+export const importQueue = defineQueue({
+  name: "import.process",
+  scope: "tenant",
+  data: z.object({ batchId: z.uuid(), phase: z.enum(["parse", "validate", "commit"]) }),
+  retryLimit: 2,
+  retryDelay: 10,
+  retryBackoff: true,
+  expireInSeconds: 30 * 60,
+  concurrency: 1,
+});
+
 export const QUEUES: readonly QueueDefinition<never>[] = [
+  importQueue as unknown as QueueDefinition<never>,
   heartbeatQueue as unknown as QueueDefinition<never>,
 ];

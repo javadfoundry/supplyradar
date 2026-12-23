@@ -74,13 +74,13 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 **E4-S10 Do-not-contact** ✅ — AC: flag + reason; shown everywhere; export honours.
 
 ## E5 — Import / export (P5)
-**E5-S1 Upload & storage** — AC: size/type/magic-byte checks; `StoragePort` local; authenticated download.
-**E5-S2 Parsing engine** — AC: streaming xlsx/csv (BOM, Windows-1256 detection) to `import_rows` staging; memory bounded in test with 100k rows.
-**E5-S3 Mapping & validation** — AC: column mapping UI, templates, Zod validation, row errors.
-**E5-S4 Duplicate handling** — AC: match against suppliers by phone/domain/name; per-row choice skip/merge/create; summary before commit.
-**E5-S5 Commit & report** — AC: batched transactions, resumable, downloadable error/result report, audit event.
-**E5-S6 Export** — AC: filters applied; streaming xlsx/csv; formula-injection escaping tested; permission `export:run` + audit.
-**E5-S7 Workspace data export (backup-style)** — AC: zip of CSV/JSON for all entities by Owner/Admin. (P1)
+**E5-S1 Upload & storage** ✅ — AC: size/type/magic-byte checks; `StoragePort` local; authenticated download.
+**E5-S2 Parsing engine** ✅ — AC: streaming xlsx/csv (BOM, Windows-1256 detection) to `import_rows` staging; memory bounded in test with 100k rows.
+**E5-S3 Mapping & validation** ✅ — AC: column mapping UI, templates, Zod validation, row errors.
+**E5-S4 Duplicate handling** ✅ — AC: match against suppliers by phone/domain/name; per-row choice skip/merge/create; summary before commit.
+**E5-S5 Commit & report** ✅ — AC: batched transactions, resumable, downloadable error/result report, audit event.
+**E5-S6 Export** ✅ — AC: filters applied; streaming xlsx/csv; formula-injection escaping tested; permission `export:run` + audit.
+**E5-S7 Workspace data export (backup-style)** ✅ — AC: zip of CSV/JSON for all entities by Owner/Admin. (P1)
 
 ## E6 — Discovery Engine (P6)
 **E6-S1 Campaign model & UI** — AC: create/edit/draft/ready; config Zod versioned.

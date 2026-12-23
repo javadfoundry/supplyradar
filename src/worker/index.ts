@@ -2,6 +2,7 @@
 import { utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import path from "node:path";
+import { registerImportHandler } from "@/modules/io/handler";
 import {
   beat,
   createBoss,
@@ -15,6 +16,7 @@ import { createDatabase } from "@/platform/db";
 import { getEnv } from "@/platform/env";
 import { uuidv7 } from "@/platform/ids";
 import { getLogger } from "@/platform/logger";
+import { getStorage } from "@/platform/storage";
 
 const SHUTDOWN_TIMEOUT_MS = 30_000;
 const heartbeatFile = process.env.WORKER_HEARTBEAT_FILE ?? path.join(tmpdir(), "worker-heartbeat");
@@ -50,6 +52,7 @@ await registerHandler({ boss, database, log }, heartbeatQueue, async () => {
   await recordHeartbeatJob(database.db, workerId);
   await pruneHeartbeats(database.db);
 });
+await registerImportHandler({ boss, database, log, storage: getStorage() });
 await boss.schedule(heartbeatQueue.name, "* * * * *", {}, { tz: "Asia/Tehran" });
 await boss.send(heartbeatQueue.name, {}, { singletonKey: "startup" });
 log.info({ workerId }, "worker started");
