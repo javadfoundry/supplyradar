@@ -5,6 +5,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   type LucideIcon,
+  Package,
   Radar,
   ScrollText,
   Settings,
@@ -20,6 +21,7 @@ import { NAV_ITEMS, type NavItem } from "./nav-items";
 const ICONS: Record<NavItem["icon"], LucideIcon> = {
   dashboard: LayoutDashboard,
   projects: FolderKanban,
+  catalog: Package,
   suppliers: Truck,
   discovery: Radar,
   quotes: ArrowLeftRight,

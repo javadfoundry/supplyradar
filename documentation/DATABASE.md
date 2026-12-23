@@ -76,7 +76,7 @@ The `workspace_id` of all other tables equals `organization.id`.
 | `projects` | `title, description, status (draft/active/paused/done/archived), target_supplier_count, due_at, owner_id, criteria jsonb(validated), archived_at`. |
 | `project_products` | `project_id, product_id?, name, unit, est_quantity, notes` (product optional so a project can precede catalog work). |
 | `project_cities` | `project_id, city_code` (from `cities` reference table). |
-| `cities` | **Global reference** (not tenant): `code, province, name_fa, name_norm, lat, lon`. Seeded from an open dataset, reviewed. RLS not needed (read-only). |
+| `cities` | **Global reference** (not tenant): `code, province, name_fa, name_norm, lat, lon`. Seeded by migration from `src/db/data` (MIT, see `iran-cities.LICENSE`; 31 provinces, 1354 cities). Coordinates not independently verified. RLS not needed; `wf_app` has SELECT only. |
 
 ### 3.3 Supplier CRM
 

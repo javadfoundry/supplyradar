@@ -1,0 +1,255 @@
+import Link from "next/link";
+import { ActionForm } from "@/components/auth/action-form";
+import { Field } from "@/components/auth/field";
+import { CityPicker } from "@/components/projects/city-picker";
+import { buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Select } from "@/components/ui/select";
+import { formatDate, formatNumber, t } from "@/i18n";
+import { listCities, listProducts } from "@/modules/catalog";
+import type { SUPPLIER_TYPES } from "@/modules/projects";
+import { requireViewer } from "@/platform/auth";
+import { can } from "@/platform/authz";
+import { getDatabase } from "@/platform/db";
+import {
+  addProjectCityAction,
+  addProjectProductAction,
+  archiveProjectAction,
+  removeProjectCityAction,
+  removeProjectProductAction,
+  restoreProjectAction,
+} from "../../../project-actions";
+import { loadProject } from "../load-project";
+
+const TABS = [
+  "overview",
+  "suppliers",
+  "campaigns",
+  "leads",
+  "quotes",
+  "activity",
+  "report",
+] as const;
+
+export default async function ProjectPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { ctx } = await requireViewer();
+  const { id } = await params;
+  const data = await loadProject(ctx, id);
+  const { project } = data;
+  const requested = (await searchParams).tab;
+  const tab = TABS.find((x) => x === requested) ?? "overview";
+  const archived = project.status === "archived";
+  const canEdit = can(ctx, "project:update") && !archived;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-bold">{project.title}</h1>
+        <span className="rounded bg-muted px-2 py-0.5 text-xs">
+          {t(`projectStatus.${project.status}`)}
+        </span>
+        <span className="flex-1" />
+        {canEdit ? (
+          <Link
+            href={`/projects/${project.id}/edit`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            {t("common.edit")}
+          </Link>
+        ) : null}
+        {can(ctx, "project:archive") ? (
+          <ActionForm
+            key={project.status}
+            action={archived ? restoreProjectAction : archiveProjectAction}
+            submitLabel={t(archived ? "projects.restore" : "projects.archive")}
+            variant="outline"
+            inline
+          >
+            <input type="hidden" name="projectId" value={project.id} />
+          </ActionForm>
+        ) : null}
+      </div>
+      {archived ? <p className="text-sm text-muted-foreground">{t("projects.archived")}</p> : null}
+
+      <nav className="flex flex-wrap gap-1 border-b text-sm">
+        {TABS.map((x) => (
+          <Link
+            key={x}
+            href={x === "overview" ? `/projects/${project.id}` : `?tab=${x}`}
+            aria-current={x === tab ? "page" : undefined}
+            className={
+              x === tab ? "border-b-2 border-primary px-3 py-2 font-semibold" : "px-3 py-2"
+            }
+          >
+            {t(`projectTab.${x}`)}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === "overview" ? (
+        <Overview data={data} canEdit={canEdit} ctx={ctx} />
+      ) : (
+        <EmptyState title={t(`projectTab.${tab}`)} description={t("projects.tabNotImplemented")} />
+      )}
+    </div>
+  );
+}
+
+async function Overview({
+  data,
+  canEdit,
+  ctx,
+}: {
+  data: Awaited<ReturnType<typeof loadProject>>;
+  canEdit: boolean;
+  ctx: Awaited<ReturnType<typeof requireViewer>>["ctx"];
+}) {
+  const { project } = data;
+  const { criteria } = project;
+  const database = getDatabase();
+  const [catalog, allCities] = canEdit
+    ? await Promise.all([listProducts(database, ctx), listCities(database)])
+    : [[], []];
+  const facts: [string, string | null][] = [
+    [t("projects.description"), project.description],
+    [t("projects.owner"), data.ownerName],
+    [
+      t("projects.target"),
+      project.targetSupplierCount ? formatNumber(project.targetSupplierCount) : null,
+    ],
+    [t("projects.dueShort"), project.dueAt ? formatDate(project.dueAt) : null],
+    [
+      t("projects.supplierTypes"),
+      criteria.supplierTypes
+        .map((s) => t(`supplierType.${s as (typeof SUPPLIER_TYPES)[number]}`))
+        .join("، "),
+    ],
+    [t("projects.ships"), criteria.shipsToOtherCities ? "✓" : null],
+    [
+      t("projects.maxMinimumOrder"),
+      criteria.maxMinimumOrder ? formatNumber(criteria.maxMinimumOrder) : null,
+    ],
+    [t("projects.notes"), criteria.notes ?? null],
+  ];
+  return (
+    <div className="space-y-6">
+      <dl className="grid max-w-2xl grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+        {facts
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="whitespace-pre-wrap">{value}</dd>
+            </div>
+          ))}
+      </dl>
+
+      <section className="space-y-3">
+        <h2 className="font-semibold">{t("projects.products")}</h2>
+        {data.products.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("projects.noProducts")}</p>
+        ) : (
+          <ul className="divide-y rounded-lg border bg-card">
+            {data.products.map((p) => (
+              <li
+                key={p.id}
+                data-testid="project-product"
+                className="flex flex-wrap items-center gap-3 p-2 text-sm"
+              >
+                <span className="font-medium">{p.name}</span>
+                <span>
+                  {p.estQuantity ? formatNumber(p.estQuantity) : null} {p.unit}
+                </span>
+                <span className="flex-1 text-muted-foreground">{p.notes}</span>
+                {canEdit ? (
+                  <ActionForm
+                    action={removeProjectProductAction}
+                    submitLabel={t("common.delete")}
+                    variant="outline"
+                    inline
+                  >
+                    <input type="hidden" name="projectId" value={project.id} />
+                    <input type="hidden" name="itemId" value={p.id} />
+                  </ActionForm>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+        {canEdit ? (
+          <ActionForm
+            action={addProjectProductAction}
+            submitLabel={t("projects.addProduct")}
+            inline
+          >
+            <input type="hidden" name="projectId" value={project.id} />
+            <label className="flex items-center gap-2 text-sm">
+              {t("projects.fromCatalog")}
+              <Select name="productId" className="w-48">
+                <option value="">{t("projects.freeProduct")}</option>
+                {catalog.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <Field label={t("projects.productName")} name="name" />
+            <Field label={t("catalog.unit")} name="unit" />
+            <Field label={t("projects.quantity")} name="estQuantity" inputMode="decimal" />
+            <Field label={t("projects.notes")} name="notes" />
+          </ActionForm>
+        ) : null}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-semibold">{t("projects.cities")}</h2>
+        {data.cities.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("projects.noCities")}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {data.cities.map((c) => (
+              <li
+                key={c.code}
+                data-testid="project-city"
+                className="flex items-center gap-2 rounded-lg border bg-card px-2 py-1 text-sm"
+              >
+                <span>
+                  {c.name} <span className="text-muted-foreground">({c.province})</span>
+                </span>
+                {canEdit ? (
+                  <ActionForm
+                    action={removeProjectCityAction}
+                    submitLabel={t("common.delete")}
+                    variant="outline"
+                    inline
+                  >
+                    <input type="hidden" name="projectId" value={project.id} />
+                    <input type="hidden" name="cityCode" value={c.code} />
+                  </ActionForm>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+        {canEdit ? (
+          <ActionForm
+            action={addProjectCityAction}
+            submitLabel={t("projects.addCity")}
+            inline
+            keepValues
+          >
+            <input type="hidden" name="projectId" value={project.id} />
+            <CityPicker cities={allCities} />
+          </ActionForm>
+        ) : null}
+      </section>
+    </div>
+  );
+}

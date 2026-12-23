@@ -53,11 +53,11 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 **E2-S5 Permission matrix tests** ✅ — AC: role×permission test passes.
 
 ## E3 — Projects & products (P3)
-**E3-S1 Cities reference** — AC: seeded provinces/cities with normalized names; reviewed dataset license noted.
-**E3-S2 Categories tree** — AC: CRUD, move, subtree query, unique sibling names (normalized).
-**E3-S3 Products catalog** — AC: CRUD, unique normalized names, category link.
-**E3-S4 Projects** — AC: CRUD, archive, status, owner, target count, criteria (Zod-validated JSON), cities, products.
-**E3-S5 Project detail shell** — AC: tabs (Overview, Suppliers, Campaigns, Leads, Quotes, Activity, Report) with honest empty/Not Implemented states.
+**E3-S1 Cities reference** ✅ — AC: seeded provinces/cities with normalized names; reviewed dataset license noted.
+**E3-S2 Categories tree** ✅ — AC: CRUD, move, subtree query, unique sibling names (normalized).
+**E3-S3 Products catalog** ✅ — AC: CRUD, unique normalized names, category link.
+**E3-S4 Projects** ✅ — AC: CRUD, archive, status, owner, target count, criteria (Zod-validated JSON), cities, products.
+**E3-S5 Project detail shell** ✅ — AC: tabs (Overview, Suppliers, Campaigns, Leads, Quotes, Activity, Report) with honest empty/Not Implemented states.
 
 ## E4 — Supplier CRM (P4)
 **E4-S1 Supplier core** — AC: create/edit/archive with permissions; audit; search keys populated.

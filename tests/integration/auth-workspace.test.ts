@@ -161,8 +161,13 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
     );
     expect(r.rows.map((x) => x.table_name)).toEqual([
       "audit_events", // append-only: covered in members-audit.test.ts
+      "categories", // catalog and project tables: covered in projects.test.ts
       "job_runs",
       "pipeline_stages",
+      "products",
+      "project_cities",
+      "project_products",
+      "projects",
       "workspace_settings",
     ]);
   });

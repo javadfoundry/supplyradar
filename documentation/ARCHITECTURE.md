@@ -158,6 +158,8 @@ Each arrow that is a queue boundary is a separate retryable, idempotent job. See
 | 020 | Invitations are our own single-use link tokens (32 random bytes, only the SHA-256 stored, 7 days, accepted under row lock), not the Better Auth plugin's flow | The plugin's flow is bound to an email address and there is no mail delivery; its invitation id is not a secret. Anyone holding a link can use it once, so links are shown once and are revocable | No email delivery or address check; a proxy that logs URL paths would record tokens |
 | 021 | Sign-up / sign-in / sign-out go to a global `auth_events` table, not `audit_events` | They have no workspace; `audit_events` is tenant-scoped under forced RLS | No viewer or retention for `auth_events` yet |
 | 022 | Workspace settings are Owner-only | SECURITY.md role summary said Admins manage settings, the permission matrix did not; the matrix (stricter) wins and the summary was corrected | Admins can read settings but not change them |
+| 023 | Categories and products have no permissions of their own: reading needs `project:read`, writing `project:update` | The SECURITY.md matrix has no catalog rows and the catalog exists to serve projects | Sales, analyst and viewer cannot edit the catalog |
+| 024 | City reference data ships as a SQL seed migration generated from a pinned MIT dataset | Deterministic, no network or seed step at deploy | Updating the data means a new migration |
 
 ## 7. Cross-cutting concerns
 

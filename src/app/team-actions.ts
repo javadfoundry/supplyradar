@@ -22,35 +22,22 @@ import {
   limitInvitationAccept,
   requestMeta,
   requireUser,
-  requireViewer,
   setActiveWorkspace,
 } from "@/platform/auth";
 import type { Ctx } from "@/platform/context";
 import { type Database, getDatabase } from "@/platform/db";
 import { uuidv7 } from "@/platform/ids";
 import { type FormState, formError } from "./form-state";
+import { runAction } from "./run-action";
 
 export type InviteState = FormState & { link?: string };
 export type SaveState = FormState & { saved?: boolean };
 
-const invalid = () => ({ error: t("error.code.validation_failed") });
-
-/** Parse, take `ctx` from the session, call the service (which authorizes), refresh. */
-async function run<T>(
+const run = <T>(
   input: { success: true; data: T } | { success: false },
   use: (database: Database, ctx: Ctx, data: T) => Promise<unknown>,
-  conflict: MessageKey = "error.code.conflict",
-): Promise<FormState> {
-  const { ctx } = await requireViewer();
-  if (!input.success) return invalid();
-  try {
-    await use(getDatabase(), ctx, input.data);
-  } catch (e) {
-    return formError(e, { conflict });
-  }
-  revalidatePath("/settings");
-  return {};
-}
+  conflict?: MessageKey,
+) => runAction(input, use, { revalidate: "/settings", ...(conflict ? { conflict } : {}) });
 
 const fields = (data: FormData) => Object.fromEntries(data);
 
