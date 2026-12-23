@@ -9,6 +9,7 @@ export const CONTACT_KINDS = [
   "telegram",
   "bale",
   "eitaa",
+  "rubika",
   "email",
   "website",
   "instagram",
@@ -24,7 +25,8 @@ export function normalizePhone(raw: string): string | null {
 }
 
 /** Hosts where the path, not the domain, identifies a business. */
-const SHARED_HOSTS = /^(instagram\.com|t\.me|telegram\.me|ble\.ir|eitaa\.com|wa\.me|linktr\.ee)$/;
+const SHARED_HOSTS =
+  /^(instagram\.com|t\.me|telegram\.me|ble\.ir|eitaa\.com|rubika\.ir|wa\.me|linktr\.ee)$/;
 
 function parseUrl(raw: string): URL | null {
   const value = raw.trim();
@@ -50,7 +52,10 @@ export function normalizeWebsite(raw: string): string | null {
 export function normalizeHandle(raw: string): string | null {
   const handle = raw
     .trim()
-    .replace(/^(https?:\/\/)?(www\.)?(instagram\.com|t\.me|telegram\.me|ble\.ir|eitaa\.com)\//i, "")
+    .replace(
+      /^(https?:\/\/)?(www\.)?(instagram\.com|t\.me|telegram\.me|ble\.ir|eitaa\.com|rubika\.ir)\//i,
+      "",
+    )
     .replace(/^@/, "")
     .split(/[/?#]/)[0]
     ?.toLowerCase();
@@ -66,6 +71,7 @@ export function normalizeContact(kind: ContactKind, raw: string): string | null 
     case "telegram":
     case "bale":
     case "eitaa":
+    case "rubika":
       return normalizePhone(raw) ?? normalizeHandle(raw);
     case "instagram":
       return normalizeHandle(raw);

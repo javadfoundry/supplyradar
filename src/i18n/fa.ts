@@ -492,6 +492,7 @@ export const fa = {
   "contactKind.telegram": "تلگرام",
   "contactKind.bale": "بله",
   "contactKind.eitaa": "ایتا",
+  "contactKind.rubika": "روبیکا",
   "contactKind.email": "ایمیل",
   "contactKind.website": "وب‌سایت",
   "contactKind.instagram": "اینستاگرام",

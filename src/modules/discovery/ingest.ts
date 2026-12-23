@@ -47,7 +47,8 @@ export function qualityScore(lead: {
   const breakdown: Record<string, number> = {};
   if (has("mobile", "phone", "whatsapp")) breakdown.phone = 25;
   if (lead.address || lead.cityCode) breakdown.location = 15;
-  if (has("website", "instagram", "telegram", "bale", "eitaa", "email")) breakdown.online = 10;
+  if (has("website", "instagram", "telegram", "bale", "eitaa", "rubika", "email"))
+    breakdown.online = 10;
   if (lead.products.length) breakdown.product = 30;
   if (lead.type !== "other") breakdown.type = 10;
   if (lead.sourceCount > 1) breakdown.sources = 10;

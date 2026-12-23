@@ -2,7 +2,7 @@
 
 /** Contact kinds that identify a business. */
 const PHONE = ["mobile", "phone", "whatsapp"];
-const HANDLE = ["instagram", "telegram", "bale", "eitaa"];
+const HANDLE = ["instagram", "telegram", "bale", "eitaa", "rubika"];
 
 export interface Identity {
   nameMatch: string;

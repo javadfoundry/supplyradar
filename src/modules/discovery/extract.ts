@@ -93,7 +93,7 @@ const stripTags = (html: string) =>
     .replace(/<(script|style|select)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<a\b[^>]*href=["'](?:tel|mailto):([^"']+)["'][^>]*>/gi, " $1 ")
     .replace(
-      /<a\b[^>]*href=["'](https?:\/\/(?:www\.)?(?:instagram\.com|t\.me|ble\.ir|eitaa\.com)\/[^"']+)["'][^>]*>/gi,
+      /<a\b[^>]*href=["'](https?:\/\/(?:www\.)?(?:instagram\.com|t\.me|ble\.ir|eitaa\.com|rubika\.ir|wa\.me|api\.whatsapp\.com)\/[^"']+)["'][^>]*>/gi,
       " $1 ",
     )
     .replace(/<\/(p|div|li|h\d|tr)>|<br\s*\/?>/gi, "\n")
@@ -147,6 +147,12 @@ const PATTERNS: { kind: ContactKind; regex: RegExp }[] = [
   },
   { kind: "bale", regex: /ble\.ir\/([a-z0-9_]{3,60})/gi },
   { kind: "eitaa", regex: /eitaa\.com\/([a-z0-9_]{3,60})/gi },
+  {
+    kind: "rubika",
+    // `joing`/`joinc` links are invitations to a group or channel, not a name.
+    regex:
+      /(?:rubika\.ir\/(?!join)|(?:روبیکا|rubika)\s*[:：]\s*@?(?!https?:|www\.|rubika\.))([a-z0-9_]{4,60})/gi,
+  },
   { kind: "website", regex: /(?:https?:\/\/|www\.)[^\s<>"'،]+/gi },
   // Mobile, landline with area code, +98 / 0098 forms.
   {
@@ -154,7 +160,19 @@ const PATTERNS: { kind: ContactKind; regex: RegExp }[] = [
     regex: /(?<![\w+])(?:\+|00)?(?:98)?[\s-]?\(?0?\d{2,3}\)?(?:[\s-]?\d){7,8}(?!\d)/g,
   },
 ];
-const SOCIAL_HOST = /instagram\.com|t\.me|telegram\.me|ble\.ir|eitaa\.com|wa\.me/i;
+const SOCIAL_HOST =
+  /instagram\.com|t\.me|telegram\.me|ble\.ir|eitaa\.com|rubika\.ir|wa\.me|api\.whatsapp\.com/i;
+
+/**
+ * A WhatsApp number is also a phone number, so these add a contact without claiming the text:
+ * the phone pattern still reads the same digits. The word must sit right next to the number.
+ */
+const NUMBER = "((?:\\+|00)?\\d(?:[ -]?\\d){9,13})";
+const WHATSAPP = [
+  `(?:wa\\.me/|api\\.whatsapp\\.com/send/?\\?phone=)${NUMBER}`,
+  `(?:واتس ?\u200c?اپ|whats ?app)(?: و تلگرام)?[ \\t:：()–-]{0,5}${NUMBER}`,
+  `${NUMBER} ?\\( ?(?:واتس ?\u200c?اپ|whats ?app)`,
+].map((source) => new RegExp(source, "gi"));
 
 export function extract(
   input: { payload: string; contentType: string },
@@ -191,6 +209,23 @@ export function extract(
       if (!contacts.some((c) => c.kind === actual && c.norm === norm)) {
         contacts.push({ kind: actual, value, norm });
         add(actual, value, start, end);
+      }
+    }
+  }
+
+  for (const regex of WHATSAPP) {
+    for (const match of text.matchAll(regex)) {
+      const digits = match[1] ?? "";
+      // Links carry the country code without a plus.
+      const norm = normalizeContact("whatsapp", /^98\d{10}$/.test(digits) ? `+${digits}` : digits);
+      if (!norm || contacts.some((c) => c.kind === "whatsapp" && c.norm === norm)) continue;
+      const end = match.index + match[0].length;
+      contacts.push({ kind: "whatsapp", value: digits, norm });
+      add("whatsapp", digits, match.index, end);
+      if (!contacts.some((c) => c.norm === norm && (c.kind === "mobile" || c.kind === "phone"))) {
+        const kind = norm.startsWith("+989") ? "mobile" : "phone";
+        contacts.push({ kind, value: digits, norm });
+        add(kind, digits, match.index, end);
       }
     }
   }
