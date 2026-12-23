@@ -17,7 +17,7 @@ Long-running work runs in a separate **worker process**, survives restarts, neve
 | `jobs/rate-limiter.ts` | DB token buckets (`rate_limit_buckets`) for per-connector/per-host limits shared across worker instances. |
 | `job_runs` (tenant-scoped) | User-visible history: status, attempts, timings, progress, error. |
 
-Enqueue from services happens **after** the business transaction commits unless pg-boss supports enqueueing inside the same transaction in the pinned version — **[verify in spike E2-S1]**; if supported, prefer in-transaction enqueue to avoid "committed but not queued".
+**Verified (Phase 1b, pg-boss 12.43.0):** enqueue runs inside the business transaction (`fromDrizzle(tx, sql)`), so the job, its `job_runs` row and the change commit or roll back together. Dedupe uses queue policy `exclusive` with a workspace-prefixed `singletonKey`. `PermanentError` dead-letters immediately; other errors retry. The runtime role runs no DDL: `migrate` installs the `pgboss` schema, creates queues and grants `wf_app`.
 
 ## 3. Queues
 

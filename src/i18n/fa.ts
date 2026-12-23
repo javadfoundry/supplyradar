@@ -19,6 +19,13 @@ export const fa = {
   "dashboard.emptyTitle": "هنوز داده‌ای وجود ندارد",
   "dashboard.emptyBody": "این صفحه پس از ساخت فضای کار و ثبت اولین پروژه تکمیل می‌شود.",
 
+  "worker.title": "پردازشگر پس‌زمینه",
+  "worker.up": "فعال",
+  "worker.down": "غیرفعال",
+  "worker.lastSeen": "آخرین علامت حیات",
+  "worker.lastJob": "آخرین کار پردازش‌شده",
+  "worker.never": "هرگز",
+
   "topbar.workspace": "فضای کار",
   "topbar.account": "حساب کاربری",
 

@@ -56,7 +56,7 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  # PLACEHOLDER worker: starts, heartbeats and shuts down gracefully; consumes no jobs until Phase 1b.
+  # Consumes the pg-boss queues; healthy while its database heartbeat succeeds.
   worker:
     image: supplyradar:local
     command: ["node", "dist/worker.js"]
@@ -75,7 +75,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-    stop_grace_period: 30s
+    stop_grace_period: 40s
     restart: unless-stopped
 
   caddy:

@@ -2,6 +2,8 @@ import path from "node:path";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
+import { QUEUES } from "@/modules/jobs/queues";
+import { setupQueueSchema } from "@/modules/jobs/setup";
 import { createDatabase, type Database } from "@/platform/db";
 
 // Defaults match docker-compose `db-test` (port 5433). Override in CI.
@@ -18,6 +20,7 @@ export async function migrateTestDb(): Promise<void> {
   } finally {
     await pool.end();
   }
+  await setupQueueSchema(OWNER_URL, QUEUES);
 }
 
 export function ownerPool(): Pool {

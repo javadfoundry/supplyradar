@@ -1,38 +1,70 @@
-// Worker process entrypoint.
-// STATUS: PLACEHOLDER (E0-S5). It does NOT process jobs: the pg-boss runtime arrives in Phase 1b.
-// It exists so the `worker` service, its health check and graceful shutdown are in place.
+// Worker process entrypoint: consumes pg-boss queues, records a heartbeat, stops gracefully.
 import { utimesSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { hostname, tmpdir } from "node:os";
 import path from "node:path";
+import {
+  beat,
+  createBoss,
+  HEARTBEAT_MS,
+  heartbeatQueue,
+  pruneHeartbeats,
+  recordHeartbeatJob,
+  registerHandler,
+} from "@/modules/jobs";
+import { createDatabase } from "@/platform/db";
 import { getEnv } from "@/platform/env";
+import { uuidv7 } from "@/platform/ids";
 import { getLogger } from "@/platform/logger";
 
-const HEARTBEAT_MS = 15_000;
+const SHUTDOWN_TIMEOUT_MS = 30_000;
 const heartbeatFile = process.env.WORKER_HEARTBEAT_FILE ?? path.join(tmpdir(), "worker-heartbeat");
 
-getEnv(); // fail fast on invalid env
+const env = getEnv(); // fail fast on invalid env
 const log = getLogger().child({ process: "worker" });
+const workerId = uuidv7();
+const database = createDatabase(env.DATABASE_URL);
+const boss = createBoss(env.DATABASE_URL, { worker: true });
+boss.on("error", (err) => log.error({ err }, "queue error"));
+boss.on("warning", (warning) => log.warn({ warning }, "queue warning"));
 
-function beat() {
-  const now = new Date();
+/** The file (compose health check) is touched only when the database write succeeds. */
+async function heartbeat() {
   try {
-    utimesSync(heartbeatFile, now, now);
-  } catch {
-    writeFileSync(heartbeatFile, String(now.getTime()));
+    await beat(database.db, workerId, hostname());
+    const now = new Date();
+    try {
+      utimesSync(heartbeatFile, now, now);
+    } catch {
+      writeFileSync(heartbeatFile, String(now.getTime()));
+    }
+  } catch (err) {
+    log.error({ err }, "heartbeat failed");
   }
 }
 
-beat();
-const timer = setInterval(beat, HEARTBEAT_MS);
-log.warn("worker started in PLACEHOLDER mode: no queues are consumed yet (Phase 1b)");
+await boss.start();
+await heartbeat();
+const timer = setInterval(heartbeat, HEARTBEAT_MS);
+
+await registerHandler({ boss, database, log }, heartbeatQueue, async () => {
+  await recordHeartbeatJob(database.db, workerId);
+  await pruneHeartbeats(database.db);
+});
+await boss.schedule(heartbeatQueue.name, "* * * * *", {}, { tz: "Asia/Tehran" });
+await boss.send(heartbeatQueue.name, {}, { singletonKey: "startup" });
+log.info({ workerId }, "worker started");
 
 let stopping = false;
-function shutdown(signal: string) {
+async function shutdown(signal: string) {
   if (stopping) return;
   stopping = true;
   log.info({ signal }, "worker shutting down");
   clearInterval(timer);
+  // Stop fetching, let active jobs finish; unfinished ones expire back into the queue.
+  await boss.stop({ graceful: true, timeout: SHUTDOWN_TIMEOUT_MS });
+  await database.close();
+  log.info("worker stopped");
   process.exit(0);
 }
-process.on("SIGTERM", () => shutdown("SIGTERM"));
-process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));

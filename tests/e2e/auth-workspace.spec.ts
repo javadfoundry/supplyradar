@@ -22,6 +22,11 @@ test("register → create workspace → switch → logout → login", async ({ p
   await expect(page).toHaveURL(/\/$/);
   await expect(workspace.locator("option:checked")).toHaveText("فضای اول");
 
+  const workerState = page.getByTestId("worker-state");
+  await expect(workerState).toBeVisible();
+  // Only the compose stack runs a real worker; a local run sees whatever the test database holds.
+  if (process.env.E2E_BASE_URL) await expect(workerState).toHaveText(t("worker.up"));
+
   const cookie = (await context.cookies()).find((c) => c.name.endsWith("session_token"));
   expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });
 

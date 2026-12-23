@@ -38,12 +38,12 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 **E1-S4 Tenant isolation tests** [x] — AC: cross-tenant read/insert/update/delete via `wf_app` fail for all existing tenant tables.
 
 ## E1b — Queue runtime (P1b)
-**E1b-S1 pg-boss install & facade** — AC: enqueue + handle a job; `job_runs` populated; payload validated.
-- [ ] [S] verify transactional enqueue in pinned pg-boss version (record in `JOB-QUEUE.md`)
-- [ ] `jobs/queue.ts`, `jobs/handler.ts`, queue config
-**E1b-S2 Worker process** — AC: `pnpm worker` runs; SIGTERM graceful; heartbeat row updates.
-- [ ] Compose `worker` service; `maintenance.heartbeat` real job
-**E1b-S3 Resilience test** — AC: kill-and-resume integration test passes; duplicate enqueue deduped.
+**E1b-S1 pg-boss install & facade** [x] — AC: enqueue + handle a job; `job_runs` populated; payload validated.
+- [x] [S] verify transactional enqueue in pinned pg-boss version (record in `JOB-QUEUE.md`)
+- [x] `jobs/queue.ts`, `jobs/handler.ts`, queue config
+**E1b-S2 Worker process** [x] — AC: `pnpm worker` runs; SIGTERM graceful; heartbeat row updates.
+- [x] Compose `worker` service; `maintenance.heartbeat` real job
+**E1b-S3 Resilience test** [x] — AC: kill-and-resume integration test passes; duplicate enqueue deduped.
 
 ## E2 — Members & audit (P2)
 **E2-S1 Invitations** — AC: Admin creates link with role; accept creates membership; expired/used links rejected.

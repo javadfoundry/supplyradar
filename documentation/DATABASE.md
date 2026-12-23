@@ -124,6 +124,7 @@ The `workspace_id` of all other tables equals `organization.id`.
 
 | Table | Notes |
 |---|---|
+| `worker_heartbeats` | **Global** (no tenant data): `worker_id, hostname, started_at, last_seen_at, last_job_at`. |
 | `job_runs` | Tenant-scoped history: `queue, pg_boss_job_id, entity_type/id, status, attempt, started_at, finished_at, error, progress jsonb`. |
 | `import_batches` | `kind (suppliers/contacts/products), file_id, status, mapping jsonb, stats jsonb, created_by`. |
 | `import_rows` | staging: `batch_id, row_no, raw jsonb, normalized jsonb, status (ok/error/duplicate/imported/skipped), errors jsonb, matched_supplier_id?`. |

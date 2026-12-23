@@ -20,6 +20,8 @@ export default defineConfig({
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
           environment: "node",
+          // Test files share one database; run them one at a time.
+          fileParallelism: false,
         },
       },
     ],

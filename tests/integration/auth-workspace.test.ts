@@ -159,10 +159,17 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
        WHERE table_schema = 'public' AND column_name = 'workspace_id'
          AND table_name NOT LIKE 'rls\\_%' ORDER BY 1`,
     );
-    expect(r.rows.map((x) => x.table_name)).toEqual(["pipeline_stages", "workspace_settings"]);
+    expect(r.rows.map((x) => x.table_name)).toEqual([
+      "job_runs",
+      "pipeline_stages",
+      "workspace_settings",
+    ]);
   });
 
   const inserts = {
+    job_runs: (ws: string) =>
+      sql`INSERT INTO job_runs (id, workspace_id, queue, pg_boss_job_id)
+          VALUES (${randomUUID()}, ${ws}, 'x', ${randomUUID()})`,
     workspace_settings: (ws: string) =>
       sql`INSERT INTO workspace_settings (workspace_id) VALUES (${ws})`,
     pipeline_stages: (ws: string) =>
@@ -174,6 +181,10 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
     it(`blocks cross-tenant read, insert, update and delete on ${table}`, async () => {
       const a = await createWorkspace(database, (await register()).userId, { name: "آلفا" });
       const b = await createWorkspace(database, (await register()).userId, { name: "بتا" });
+      // job_runs has no seeded row; give workspace B one to protect.
+      if (table === "job_runs") {
+        await database.withWorkspace(b, (tx) => tx.execute(insert(b.workspaceId)));
+      }
       const id = sql.identifier(table);
       const theirs = sql`workspace_id = ${b.workspaceId}`;
 
