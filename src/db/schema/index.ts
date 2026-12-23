@@ -1,6 +1,7 @@
 export * from "./audit";
 export * from "./auth";
 export * from "./catalog";
+export * from "./crm";
 export * from "./jobs";
 export * from "./platform";
 export * from "./projects";

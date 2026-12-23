@@ -3,15 +3,25 @@ import type { ReactNode } from "react";
 import { ActionForm } from "@/components/auth/action-form";
 import { Field } from "@/components/auth/field";
 import { CityPicker } from "@/components/projects/city-picker";
+import { Activity } from "@/components/suppliers/activity";
 import { buttonVariants } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { t } from "@/i18n";
 import { listCities, listProducts } from "@/modules/catalog";
+import { getActivity } from "@/modules/interactions";
+import { listProjectOwners } from "@/modules/projects";
 import type { SUPPLIER_TYPES } from "@/modules/suppliers";
 import { requireViewer } from "@/platform/auth";
 import { can } from "@/platform/authz";
 import { CONTACT_KINDS, type ContactKind } from "@/platform/contact";
 import { getDatabase } from "@/platform/db";
+import {
+  addNoteAction,
+  createFollowUpAction,
+  followUpStatusAction,
+  logInteractionAction,
+  saveRatingAction,
+} from "../../../crm-actions";
 import {
   addAddressAction,
   addContactAction,
@@ -67,6 +77,9 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
   const [cities, catalog] = canEdit
     ? await Promise.all([listCities(database), listProducts(database, ctx)])
     : [[], []];
+  const activity = await getActivity(database, ctx, supplier.id);
+  const members = await listProjectOwners(database, ctx);
+  members.sort((a, b) => Number(b.userId === ctx.userId) - Number(a.userId === ctx.userId));
   const hidden = <input type="hidden" name="supplierId" value={supplier.id} />;
 
   return (
@@ -248,6 +261,27 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
           </ActionForm>
         ) : null}
       </Section>
+
+      <Activity
+        supplierId={supplier.id}
+        data={activity}
+        userId={ctx.userId}
+        members={members}
+        can={{
+          log: !archived && can(ctx, "interaction:create"),
+          followUp: !archived && can(ctx, "follow_up:create"),
+          updateAll: can(ctx, "follow_up:update"),
+          updateOwn: can(ctx, "follow_up:update", { isOwn: true }),
+          rate: !archived && can(ctx, "rating:create"),
+        }}
+        actions={{
+          note: addNoteAction,
+          log: logInteractionAction,
+          followUp: createFollowUpAction,
+          status: followUpStatusAction,
+          rate: saveRatingAction,
+        }}
+      />
     </div>
   );
 }
