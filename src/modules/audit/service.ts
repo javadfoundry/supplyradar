@@ -20,7 +20,14 @@ export function redact(value: unknown): unknown {
 
 export interface AuditEntry {
   action: AuditAction;
-  entityType: "workspace" | "member" | "invitation" | "category" | "product" | "project";
+  entityType:
+    | "workspace"
+    | "member"
+    | "invitation"
+    | "category"
+    | "product"
+    | "project"
+    | "supplier";
   entityId?: string;
   diff?: Record<string, unknown>;
 }

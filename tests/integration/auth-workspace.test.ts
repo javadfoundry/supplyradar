@@ -160,14 +160,21 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
          AND table_name NOT LIKE 'rls\\_%' ORDER BY 1`,
     );
     expect(r.rows.map((x) => x.table_name)).toEqual([
+      "addresses", // supplier tables: covered in suppliers.test.ts
       "audit_events", // append-only: covered in members-audit.test.ts
       "categories", // catalog and project tables: covered in projects.test.ts
+      "contact_points",
       "job_runs",
       "pipeline_stages",
       "products",
       "project_cities",
       "project_products",
       "projects",
+      "supplier_categories",
+      "supplier_offerings",
+      "supplier_tags",
+      "suppliers",
+      "tags",
       "workspace_settings",
     ]);
   });

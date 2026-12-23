@@ -15,3 +15,17 @@ export function normalizeName(value: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** Words that say what kind of business it is, not which one. Matching only, never for display. */
+const LEGAL_WORDS = new Set(
+  ["شرکت", "موسسه", "مؤسسه", "گروه", "تولیدی", "بازرگانی", "صنایع", "صنعتی", "فروشگاه", "پخش"].map(
+    (w) => normalizeName(w),
+  ),
+);
+
+/** Name key for duplicate detection. Falls back to the full name if only legal words remain. */
+export function matchName(value: string): string {
+  const full = normalizeName(value);
+  const words = full.split(" ").filter((w) => !LEGAL_WORDS.has(w));
+  return words.length > 0 ? words.join(" ") : full;
+}

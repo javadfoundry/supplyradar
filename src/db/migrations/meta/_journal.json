@@ -43,6 +43,13 @@
       "when": 1798016963440,
       "tag": "0005_seed_cities",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798017401201,
+      "tag": "0006_suppliers",
+      "breakpoints": true
     }
   ]
 }
