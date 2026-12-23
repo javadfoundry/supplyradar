@@ -6,11 +6,11 @@ import { t } from "@/i18n";
 
 export function CityPicker({
   cities,
-  optional = false,
+  emptyLabel,
 }: {
   cities: { code: string; province: string; name: string }[];
-  /** Offer "no city" as the first choice. */
-  optional?: boolean;
+  /** When set, "no city" is offered first, under this label. */
+  emptyLabel?: string;
 }) {
   const provinces = [...new Set(cities.map((c) => c.province))];
   const [province, setProvince] = useState(provinces[0] ?? "");
@@ -27,7 +27,7 @@ export function CityPicker({
         ))}
       </Select>
       <Select name="cityCode" aria-label={t("projects.city")} className="w-44">
-        {optional ? <option value="">{t("suppliers.any")}</option> : null}
+        {emptyLabel ? <option value="">{emptyLabel}</option> : null}
         {cities
           .filter((c) => c.province === province)
           .map((c) => (

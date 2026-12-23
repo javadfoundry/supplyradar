@@ -60,18 +60,18 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 **E3-S5 Project detail shell** ✅ — AC: tabs (Overview, Suppliers, Campaigns, Leads, Quotes, Activity, Report) with honest empty/Not Implemented states.
 
 ## E4 — Supplier CRM (P4)
-**E4-S1 Supplier core** — AC: create/edit/archive with permissions; audit; search keys populated.
-- [ ] Normalization library (`platform/text`) with unit tests on Persian samples (ي/ی, ك/ک, digits, ZWNJ, legal words)
-- [ ] Phone normalization (libphonenumber, IR) tests: mobile, landline w/ area code, +98/0098, extensions, invalid
-**E4-S2 Contact points & addresses** — AC: multiple per supplier; primary flag; unique constraints; conflict surfaces merge UI.
-**E4-S3 Offerings, categories, tags** — AC: link/unlink, trigram search over offerings.
-**E4-S4 Notes, interactions, follow-ups** — AC: timeline; overdue detection; assignee; own-record rule for Sales.
-**E4-S5 Pipeline Kanban** — AC: per-project board, drag/drop (mouse + keyboard), optimistic update with rollback, `stage_transitions` + audit, RTL correct.
-**E4-S6 Quotes & comparison** — AC: CRUD; Rial storage + Toman display; comparison table per product with latest + history; unit handling rules documented.
-**E4-S7 Ratings** — AC: criteria 1–5, comment, per-rater; aggregate display with count.
-**E4-S8 List UX** — AC: server-side pagination/sort/filter in URL; Persian full-text + fuzzy search; saved views; p95 < 500 ms at 100k rows (perf test).
-**E4-S9 Dedupe on create & merge** — AC: create warns on probable duplicates; merge preserves provenance, interactions, quotes (single transaction); `supplier_merges` snapshot.
-**E4-S10 Do-not-contact** — AC: flag + reason; shown everywhere; export honours.
+**E4-S1 Supplier core** ✅ — AC: create/edit/archive with permissions; audit; search keys populated.
+- [x] Normalization library (`platform/text`) with unit tests on Persian samples (ي/ی, ك/ک, digits, ZWNJ, legal words)
+- [x] Phone normalization (libphonenumber, IR) tests: mobile, landline w/ area code, +98/0098, extensions, invalid
+**E4-S2 Contact points & addresses** ✅ — AC: multiple per supplier; primary flag; unique constraints; conflict surfaces merge UI.
+**E4-S3 Offerings, categories, tags** ✅ — AC: link/unlink, trigram search over offerings.
+**E4-S4 Notes, interactions, follow-ups** ✅ — AC: timeline; overdue detection; assignee; own-record rule for Sales.
+**E4-S5 Pipeline Kanban** ✅ — AC: per-project board, drag/drop (mouse + keyboard), optimistic update with rollback, `stage_transitions` + audit, RTL correct.
+**E4-S6 Quotes & comparison** ✅ — AC: CRUD; Rial storage + Toman display; comparison table per product with latest + history; unit handling rules documented.
+**E4-S7 Ratings** ✅ — AC: criteria 1–5, comment, per-rater; aggregate display with count.
+**E4-S8 List UX** ✅ — AC: server-side pagination/sort/filter in URL; Persian full-text + fuzzy search; saved views; p95 < 500 ms at 100k rows (perf test).
+**E4-S9 Dedupe on create & merge** ✅ — AC: create warns on probable duplicates; merge preserves provenance, interactions, quotes (single transaction); `supplier_merges` snapshot.
+**E4-S10 Do-not-contact** ✅ — AC: flag + reason; shown everywhere; export honours.
 
 ## E5 — Import / export (P5)
 **E5-S1 Upload & storage** — AC: size/type/magic-byte checks; `StoragePort` local; authenticated download.

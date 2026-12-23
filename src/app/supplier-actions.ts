@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { t } from "@/i18n";
 import {
   addAddress,
@@ -11,11 +12,15 @@ import {
   contactInput,
   createSupplier,
   type DuplicateMatch,
+  deleteView,
+  mergeSuppliers,
   offeringInput,
   removeAddress,
   removeContact,
   removeOffering,
   restoreSupplier,
+  savedViewInput,
+  saveView,
   supplierCreateInput,
   supplierIdInput,
   supplierItemInput,
@@ -147,4 +152,23 @@ export async function removeAddressAction(_: FormState, data: FormData): Promise
 }
 export async function removeOfferingAction(_: FormState, data: FormData): Promise<FormState> {
   return remove(removeOffering, data);
+}
+
+const mergeInput = z.object({ winnerId: z.uuid(), loserId: z.uuid() });
+const viewIdInput = z.object({ id: z.uuid() });
+
+export async function mergeSuppliersAction(_: FormState, data: FormData): Promise<FormState> {
+  return runAction(mergeInput.safeParse(fields(data)), mergeSuppliers, options);
+}
+
+export async function saveViewAction(_: FormState, data: FormData): Promise<FormState> {
+  return runAction(savedViewInput.safeParse(fields(data)), saveView, options);
+}
+
+export async function deleteViewAction(_: FormState, data: FormData): Promise<FormState> {
+  return runAction(
+    viewIdInput.safeParse(fields(data)),
+    (database, ctx, { id }) => deleteView(database, ctx, id),
+    options,
+  );
 }

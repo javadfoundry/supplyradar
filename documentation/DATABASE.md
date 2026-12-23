@@ -98,6 +98,7 @@ The `workspace_id` of all other tables equals `organization.id`.
 |---|---|
 | `pipeline_stages` | `workspace_id, name, position, kind (open/won/lost), color`. Seeded default set per workspace. |
 | `project_suppliers` | `project_id, supplier_id, stage_id, assignee_id, position (fractional/rank), entered_stage_at, notes`. Unique `(project_id, supplier_id)`. Kanban reads this. |
+| `saved_views` / `supplier_merges` | Per-user list filters / append-only merge snapshots. |
 | `stage_transitions` | `project_supplier_id, from_stage, to_stage, by, at, reason`. |
 | `interactions` | `supplier_id, project_id?, kind (call/message/email/meeting/visit), direction, channel, outcome, summary, occurred_at, by`. |
 | `follow_ups` | `supplier_id?, project_id?, title, due_at, assignee_id, status (open/done/cancelled), completed_at`. Partial index on `(workspace_id, assignee_id, due_at) where status='open'`. |

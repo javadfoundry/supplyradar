@@ -10,7 +10,7 @@ import { t } from "@/i18n";
 import { listCities, listProducts } from "@/modules/catalog";
 import { getActivity } from "@/modules/interactions";
 import { listProjectOwners } from "@/modules/projects";
-import type { SUPPLIER_TYPES } from "@/modules/suppliers";
+import { listMergeCandidates, type SUPPLIER_TYPES } from "@/modules/suppliers";
 import { requireViewer } from "@/platform/auth";
 import { can } from "@/platform/authz";
 import { CONTACT_KINDS, type ContactKind } from "@/platform/contact";
@@ -27,6 +27,7 @@ import {
   addContactAction,
   addOfferingAction,
   archiveSupplierAction,
+  mergeSuppliersAction,
   removeAddressAction,
   removeContactAction,
   removeOfferingAction,
@@ -80,6 +81,10 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
   const activity = await getActivity(database, ctx, supplier.id);
   const members = await listProjectOwners(database, ctx);
   members.sort((a, b) => Number(b.userId === ctx.userId) - Number(a.userId === ctx.userId));
+  const mergeable =
+    !archived && can(ctx, "supplier:merge")
+      ? await listMergeCandidates(database, ctx, supplier.id)
+      : [];
   const hidden = <input type="hidden" name="supplierId" value={supplier.id} />;
 
   return (
@@ -219,7 +224,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
             keepValues
           >
             {hidden}
-            <CityPicker cities={cities} optional />
+            <CityPicker cities={cities} emptyLabel={t("suppliers.noCity")} />
             <Field label={t("suppliers.address")} name="addressText" />
             <Field label={t("suppliers.postalCode")} name="postalCode" dir="ltr" />
           </ActionForm>
@@ -282,6 +287,31 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
           rate: saveRatingAction,
         }}
       />
+
+      {mergeable.length > 0 ? (
+        <Section title={t("merge.title")}>
+          <p className={muted}>{t("merge.help")}</p>
+          <ActionForm
+            action={mergeSuppliersAction}
+            submitLabel={t("merge.run")}
+            variant="destructive"
+            inline
+          >
+            <input type="hidden" name="winnerId" value={supplier.id} />
+            <Select name="loserId" aria-label={t("merge.pick")} className="w-72">
+              {mergeable.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.likely ? `${m.name} — ${t("merge.likely")}` : m.name}
+                </option>
+              ))}
+            </Select>
+            <label className="flex items-center gap-1 text-xs text-muted-foreground">
+              <input type="checkbox" required />
+              {t("team.confirm")}
+            </label>
+          </ActionForm>
+        </Section>
+      ) : null}
     </div>
   );
 }

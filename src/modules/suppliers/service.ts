@@ -4,6 +4,7 @@ import {
   addresses,
   contactPoints,
   supplierCategories,
+  supplierMerges,
   supplierOfferings,
   suppliers,
   supplierTags,
@@ -37,34 +38,38 @@ import { type DuplicateMatch, findDuplicates } from "./duplicates";
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
 
-/** Words of the query must all appear, or the whole query must be close (typos). */
-function searchCondition(q: string, contacts: boolean): SQL | undefined {
+/**
+ * Three strategies, cheapest first. RLS keeps Postgres from using the trigram index for `like`
+ * and `<%` (they are not leakproof), so each one scans the workspace: run only what is needed.
+ */
+function searchCondition(q: string, contacts: boolean, fuzzy: boolean): SQL | undefined {
   const norm = normalizeName(q);
   if (!norm) return undefined;
+  // A number is looked up in the contacts only.
+  const digits = toAsciiDigits(q).replace(/[\s\-()+]/g, "");
+  if (contacts && /^\d{4,}$/.test(digits)) {
+    const exact = normalizePhone(q);
+    // A partial number is matched without its leading zero, which E.164 does not keep.
+    const match = exact
+      ? sql`${contactPoints.valueNorm} = ${exact}`
+      : sql`${contactPoints.valueNorm} like ${`%${digits.replace(/^0+/, "")}%`}`;
+    return sql`${suppliers.id} in (select ${contactPoints.supplierId} from ${contactPoints} where ${match})`;
+  }
+  if (fuzzy) return sql`${norm} <% ${suppliers.searchText}`;
   const words = sql.join(
     norm.split(" ").map((w) => sql`${suppliers.searchText} like ${`%${escapeLike(w)}%`}`),
     sql` and `,
   );
-  const options = [sql`(${words})`, sql`${norm} <% ${suppliers.searchText}`];
-  if (contacts) {
-    const digits = toAsciiDigits(q).replace(/[^\d]/g, "");
-    const exact = normalizePhone(q) ?? q.trim().toLowerCase();
-    // A partial number is matched without its leading zero, which E.164 does not keep.
-    const partial = digits.length >= 4 ? digits.replace(/^0+/, "") : null;
-    options.push(
-      sql`exists (select 1 from ${contactPoints} where ${contactPoints.supplierId} = ${suppliers.id} and (${contactPoints.valueNorm} = ${exact}${
-        partial ? sql` or ${contactPoints.valueNorm} like ${`%${partial}%`}` : sql``
-      }))`,
-    );
-  }
-  return sql`(${sql.join(options, sql` or `)})`;
+  // An address or site typed as it is.
+  return contacts && /[@.]/.test(q)
+    ? sql`((${words}) or ${suppliers.id} in (select ${contactPoints.supplierId} from ${contactPoints} where ${contactPoints.valueNorm} = ${q.trim().toLowerCase()}))`
+    : sql`(${words})`;
 }
 
 export async function listSuppliers(database: Database, ctx: Ctx, filter: SupplierFilter) {
   assertCan(ctx, "supplier:read");
   const conditions: (SQL | undefined)[] = [
     filter.archived ? isNotNull(suppliers.archivedAt) : isNull(suppliers.archivedAt),
-    filter.q ? searchCondition(filter.q, can(ctx, "contact:read")) : undefined,
     filter.status ? eq(suppliers.status, filter.status) : undefined,
     filter.type ? eq(suppliers.type, filter.type) : undefined,
     filter.assigneeId ? eq(suppliers.assigneeId, filter.assigneeId) : undefined,
@@ -76,31 +81,50 @@ export async function listSuppliers(database: Database, ctx: Ctx, filter: Suppli
       ? sql`exists (select 1 from ${supplierCategories} sc join ${categories} c on c.id = sc.category_id where sc.supplier_id = ${suppliers.id} and c.path like (select path || '%' from ${categories} where id = ${filter.categoryId}))`
       : undefined,
   ];
-  const where = and(...conditions);
+  const where = (fuzzy: boolean) =>
+    and(
+      ...conditions,
+      filter.q ? searchCondition(filter.q, can(ctx, "contact:read"), fuzzy) : undefined,
+    );
   const order = {
     updated: [desc(suppliers.updatedAt), desc(suppliers.id)],
     created: [desc(suppliers.createdAt), desc(suppliers.id)],
     name: [asc(suppliers.nameNorm), asc(suppliers.id)],
   }[filter.sort];
+  const columns = {
+    id: suppliers.id,
+    name: suppliers.name,
+    type: suppliers.type,
+    status: suppliers.status,
+    doNotContact: suppliers.doNotContact,
+    city: sql<
+      string | null
+    >`(select c.name_fa from ${addresses} a join ${cities} c on c.code = a.city_code where a.supplier_id = ${suppliers.id} order by a.created_at limit 1)`,
+  };
+  const offset = (filter.page - 1) * SUPPLIER_PAGE_SIZE;
   return database.withWorkspace(ctx, async (tx) => {
-    const [total] = await tx.select({ n: count() }).from(suppliers).where(where);
+    const [exact] = await tx.select({ n: count() }).from(suppliers).where(where(false));
+    const total = exact?.n ?? 0;
+    if (total > 0 || !filter.q) {
+      const rows = await tx
+        .select(columns)
+        .from(suppliers)
+        .where(where(false))
+        .orderBy(...order)
+        .limit(SUPPLIER_PAGE_SIZE)
+        .offset(offset);
+      return { rows, total };
+    }
+    // Typo tolerance, only when the words as typed match nothing. Counted in the same pass:
+    // computing similarity for every row twice would double its cost.
     const rows = await tx
-      .select({
-        id: suppliers.id,
-        name: suppliers.name,
-        type: suppliers.type,
-        status: suppliers.status,
-        doNotContact: suppliers.doNotContact,
-        city: sql<
-          string | null
-        >`(select c.name_fa from ${addresses} a join ${cities} c on c.code = a.city_code where a.supplier_id = ${suppliers.id} order by a.created_at limit 1)`,
-      })
+      .select({ ...columns, matches: sql<number>`count(*) over ()`.mapWith(Number) })
       .from(suppliers)
-      .where(where)
+      .where(where(true))
       .orderBy(...order)
       .limit(SUPPLIER_PAGE_SIZE)
-      .offset((filter.page - 1) * SUPPLIER_PAGE_SIZE);
-    return { rows, total: total?.n ?? 0 };
+      .offset(offset);
+    return { rows: rows.map(({ matches: _, ...r }) => r), total: rows[0]?.matches ?? 0 };
   });
 }
 
@@ -418,6 +442,8 @@ async function setArchived(database: Database, ctx: Ctx, id: string, archived: b
     const [row] = await tx.select().from(suppliers).where(eq(suppliers.id, id)).for("update");
     if (!row) throw new NotFound("Supplier not found");
     if (Boolean(row.archivedAt) === archived) return;
+    const [merged] = await tx.select().from(supplierMerges).where(eq(supplierMerges.loserId, id));
+    if (merged) throw new Conflict("The supplier was merged into another record");
     await tx
       .update(suppliers)
       .set({ archivedAt: archived ? new Date() : null, updatedAt: new Date() })

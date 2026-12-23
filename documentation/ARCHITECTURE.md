@@ -160,6 +160,9 @@ Each arrow that is a queue boundary is a separate retryable, idempotent job. See
 | 022 | Workspace settings are Owner-only | SECURITY.md role summary said Admins manage settings, the permission matrix did not; the matrix (stricter) wins and the summary was corrected | Admins can read settings but not change them |
 | 023 | Categories and products have no permissions of their own: reading needs `project:read`, writing `project:update` | The SECURITY.md matrix has no catalog rows and the catalog exists to serve projects | Sales, analyst and viewer cannot edit the catalog |
 | 024 | City reference data ships as a SQL seed migration generated from a pinned MIT dataset | Deterministic, no network or seed step at deploy | Updating the data means a new migration |
+| 025 | Supplier search is `like` over a normalized `search_text` with a `word_similarity` fallback, not `tsvector`; the fallback runs only when exact words match nothing | Persian has no Postgres stemmer; under RLS the trigram index cannot serve `like` (not leakproof), so each strategy scans the workspace and only the needed one may run. 100k rows: p95 under 350 ms locally | Scan cost grows linearly; a much larger workspace needs a dedicated search path |
+| 026 | Merge moves the loser's rows to the winner and archives the loser; what cannot exist twice (same contact, second rating by one person, second place on one board and its stage history) survives only in the append-only `supplier_merges` snapshot | Keeps unique constraints and append-only history intact | A merge cannot be undone from the UI |
+| 027 | Notes hang off suppliers (`supplier_id`), not a polymorphic `entity_type/entity_id`; quotes reference project and supplier rather than `project_suppliers` | Real composite foreign keys; quotes outlive removal from the board | Notes on other entities need their own column later |
 
 ## 7. Cross-cutting concerns
 

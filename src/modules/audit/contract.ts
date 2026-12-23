@@ -24,6 +24,7 @@ export const AUDIT_ACTIONS = [
   "supplier.update",
   "supplier.archive",
   "supplier.restore",
+  "supplier.merge",
   "note.create",
   "interaction.create",
   "follow_up.create",

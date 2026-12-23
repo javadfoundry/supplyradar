@@ -56,4 +56,22 @@ test("create supplier → duplicate warning → contacts, address, offering → 
   await page.getByRole("button", { name: t("suppliers.filter") }).click();
   await expect(page.getByTestId("supplier-row")).toHaveCount(1);
   await expect(page.getByTestId("supplier-row")).toContainText(t("suppliers.dnc"));
+
+  // Save this filter, leave it, come back through the saved view.
+  await page.getByLabel(t("views.name")).fill("مخملی‌ها");
+  await page.getByRole("button", { name: t("views.save") }).click();
+  await expect(page.getByTestId("saved-view")).toHaveCount(1);
+  await page.goto("/suppliers");
+  await expect(page.getByTestId("supplier-row")).toHaveCount(2);
+  await page.getByRole("link", { name: "مخملی‌ها" }).click();
+  await expect(page.getByTestId("supplier-row")).toHaveCount(1);
+  await expect(page.getByLabel(t("suppliers.search"))).toHaveValue("مخمل");
+
+  // Merge the other record into this one.
+  await page.getByTestId("supplier-row").getByRole("link").click();
+  await page.getByRole("checkbox", { name: t("team.confirm") }).check();
+  await page.getByRole("button", { name: t("merge.run") }).click();
+  await expect(page.getByTestId("contact")).toHaveCount(1);
+  await page.goto("/suppliers");
+  await expect(page.getByTestId("supplier-row")).toHaveCount(1);
 });

@@ -175,8 +175,10 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
       "project_suppliers", // pipeline and quotes: covered in pipeline.test.ts
       "projects",
       "quotes",
+      "saved_views",
       "stage_transitions",
       "supplier_categories",
+      "supplier_merges",
       "supplier_offerings",
       "supplier_ratings",
       "supplier_tags",

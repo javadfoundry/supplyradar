@@ -14,6 +14,7 @@
     "lint": "biome check .",
     "test": "vitest run --project unit",
     "test:int": "vitest run --project integration --passWithNoTests",
+    "perf:suppliers": "tsx tests/perf/suppliers.ts",
     "e2e": "playwright test",
     "verify": "pnpm typecheck && pnpm lint && pnpm test",
     "db:generate": "drizzle-kit generate",

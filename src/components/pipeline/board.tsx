@@ -1,11 +1,14 @@
 "use client";
 
 import {
+  type CollisionDetection,
   DndContext,
   type DragEndEvent,
   type KeyboardCoordinateGetter,
   KeyboardSensor,
   PointerSensor,
+  pointerWithin,
+  rectIntersection,
   useDraggable,
   useDroppable,
   useSensor,
@@ -54,6 +57,25 @@ const columnJump: KeyboardCoordinateGetter = (event, { context }) => {
   return target ? { x: target.left + 4, y: target.top + 40 } : undefined;
 };
 
+/** Stage colors are stored as names; written out so Tailwind includes the classes. */
+const DOT: Record<string, string> = {
+  slate: "bg-slate-500",
+  sky: "bg-sky-500",
+  amber: "bg-amber-500",
+  violet: "bg-violet-500",
+  emerald: "bg-emerald-500",
+  rose: "bg-rose-500",
+};
+
+/**
+ * With a pointer, drop into the column under it, not the one the card overlaps most (the handle
+ * sits at the card's edge). The keyboard has no pointer, so it falls back to the card.
+ */
+const underPointer: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length > 0 ? hits : rectIntersection(args);
+};
+
 export function Board({
   stages,
   cards,
@@ -69,6 +91,12 @@ export function Board({
 }) {
   const [shown, setShown] = useState(cards);
   const [error, setError] = useState<string>();
+  // Dragging works only once React has attached; say so for assistive tools and tests.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const cardName = (id: string | number) => shown.find((c) => c.id === id)?.name ?? "";
+  const stageName = (id: string | number | undefined) =>
+    stages.find((s) => s.id === id)?.name ?? "";
   useEffect(() => setShown(cards), [cards]);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -102,14 +130,32 @@ export function Board({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-testid="board" data-ready={ready}>
       {canMove ? <p className="text-xs text-muted-foreground">{t("pipeline.dragHelp")}</p> : null}
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
-      <DndContext id="pipeline" sensors={sensors} onDragEnd={onDragEnd}>
+      <DndContext
+        id="pipeline"
+        sensors={sensors}
+        collisionDetection={underPointer}
+        onDragEnd={onDragEnd}
+        accessibility={{
+          screenReaderInstructions: { draggable: t("pipeline.dragHelp") },
+          announcements: {
+            onDragStart: ({ active }) => t("pipeline.picked", { name: cardName(active.id) }),
+            onDragOver: ({ over }) =>
+              over ? t("pipeline.over", { stage: stageName(over.id) }) : undefined,
+            onDragEnd: ({ active, over }) =>
+              over
+                ? t("pipeline.dropped", { name: cardName(active.id), stage: stageName(over.id) })
+                : t("pipeline.cancelled"),
+            onDragCancel: () => t("pipeline.cancelled"),
+          },
+        }}
+      >
         <div className="flex gap-3 overflow-x-auto pb-2">
           {stages.map((stage) => {
             const inStage = shown.filter((c) => c.stageId === stage.id);
@@ -168,7 +214,7 @@ function Column({ stage, count, children }: { stage: Stage; count: number; child
       )}
     >
       <h3 className="flex items-center gap-2 text-sm font-semibold">
-        <span className="size-2 rounded-full" style={{ background: stage.color }} aria-hidden />
+        <span className={cn("size-2 rounded-full", DOT[stage.color])} aria-hidden />
         <span className="flex-1">{stage.name}</span>
         <span className="text-xs text-muted-foreground">{formatNumber(count)}</span>
       </h3>

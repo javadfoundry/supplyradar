@@ -56,7 +56,7 @@ export function NewSupplierForm({
       <div className="space-y-1 text-sm">
         <span className="block">{t("projects.city")}</span>
         <div className="flex gap-2">
-          <CityPicker cities={cities} optional />
+          <CityPicker cities={cities} emptyLabel={t("suppliers.noCity")} />
         </div>
       </div>
       <label className="block space-y-1 text-sm">

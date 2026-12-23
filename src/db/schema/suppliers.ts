@@ -6,6 +6,7 @@ import {
   doublePrecision,
   foreignKey,
   index,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -186,4 +187,36 @@ export const supplierCategories = pgTable(
       foreignColumns: [categories.workspaceId, categories.id],
     }),
   ],
+);
+
+/** Append-only record of a merge: the loser is archived, its rows move to the winner. */
+export const supplierMerges = pgTable(
+  "supplier_merges",
+  {
+    id: uuid("id").primaryKey(),
+    workspaceId: workspaceId(),
+    winnerId: uuid("winner_id").notNull(),
+    loserId: uuid("loser_id").notNull(),
+    /** The loser as it was, including what could not be moved. */
+    snapshot: jsonb("snapshot").notNull(),
+    mergedBy: uuid("merged_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [unique("supplier_merges_loser_uq").on(t.workspaceId, t.loserId)],
+);
+
+/** A user's named filter of the supplier list. */
+export const savedViews = pgTable(
+  "saved_views",
+  {
+    id: uuid("id").primaryKey(),
+    workspaceId: workspaceId(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    query: text("query").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [unique("saved_views_name_uq").on(t.workspaceId, t.userId, t.name)],
 );

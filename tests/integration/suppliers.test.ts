@@ -1,19 +1,29 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { supplierMerges } from "@/db/schema/suppliers";
 import { AUDIT_ACTIONS, auditFilter, listAuditEvents } from "@/modules/audit";
 import { createCategory, listCities } from "@/modules/catalog";
+import { addNote, getActivity, saveRating } from "@/modules/interactions";
+import { addToPipeline, getBoard } from "@/modules/pipeline";
+import { createProject } from "@/modules/projects";
+import { addQuote, compareQuotes } from "@/modules/quotes";
 import {
   addAddress,
   addContact,
   addOffering,
   archiveSupplier,
   createSupplier,
+  deleteView,
   getSupplier,
+  listMergeCandidates,
+  listSavedViews,
   listSuppliers,
+  mergeSuppliers,
   removeContact,
   restoreSupplier,
   type SupplierCreateInput,
+  saveView,
   supplierFilter,
   updateSupplier,
 } from "@/modules/suppliers";
@@ -210,7 +220,86 @@ describe("isolation, permissions, audit (E4-S1)", () => {
     await archiveSupplier(database, ctx, id);
     await restoreSupplier(database, ctx, id);
     const { events } = await listAuditEvents(database, ctx, auditFilter.parse({}));
-    const mine = AUDIT_ACTIONS.filter((a) => a.startsWith("supplier."));
+    const mine = AUDIT_ACTIONS.filter((a) => /^supplier\.(?!merge)/.test(a));
     expect(new Set(events.map((e) => e.action))).toEqual(new Set([...mine, "workspace.create"]));
+  });
+});
+
+describe("merge (E4-S9)", () => {
+  it("moves history, contacts and quotes to the winner and keeps a snapshot", async () => {
+    const ctx = await setup();
+    const winner = await make(ctx, { name: "کاوه", mobile: "09121111111" });
+    const loser = await make(ctx, {
+      name: "شرکت کاوه",
+      mobile: "09122222222",
+      allowDuplicates: true,
+    });
+    const { id: projectId } = await createProject(database, ctx, { title: "پ۱", criteria: {} });
+    const { id: shared } = await createProject(database, ctx, { title: "پ۲", criteria: {} });
+    await addToPipeline(database, ctx, { projectId: shared, supplierId: winner });
+    await addToPipeline(database, ctx, { projectId: shared, supplierId: loser });
+    const quote = { supplierId: loser, productName: "x", unit: "y", unitPrice: 10 };
+    await addQuote(database, ctx, { ...quote, projectId });
+    await addNote(database, ctx, { supplierId: loser, body: "یادداشت" });
+    const scores = { price: 3, reliability: 3, speed: 3, quality: 3, shipping: 3 };
+    await saveRating(database, ctx, { supplierId: winner, ...scores });
+    await saveRating(database, ctx, { supplierId: loser, ...scores, price: 1 });
+
+    expect((await listMergeCandidates(database, ctx, winner))[0]).toMatchObject({
+      id: loser,
+      likely: true,
+    });
+    await mergeSuppliers(database, ctx, { winnerId: winner, loserId: loser });
+
+    const data = await getSupplier(database, ctx, winner);
+    expect(data.contacts?.map((c) => c.valueNorm).sort()).toEqual([
+      "+989121111111",
+      "+989122222222",
+    ]);
+    expect(data.contacts?.filter((c) => c.isPrimary)).toHaveLength(1);
+    const activity = await getActivity(database, ctx, winner);
+    expect(activity.timeline).toHaveLength(1);
+    expect(activity.ratings).toMatchObject({ count: 1, averages: { price: 3 } });
+    expect((await compareQuotes(database, ctx, projectId))[0]?.rows[0]?.supplierId).toBe(winner);
+    for (const p of [projectId, shared]) {
+      expect((await getBoard(database, ctx, p)).cards.map((c) => c.supplierId)).toEqual([winner]);
+    }
+    const snapshot = await database.withWorkspace(ctx, (tx) => tx.select().from(supplierMerges));
+    expect(JSON.stringify(snapshot[0]?.snapshot)).toContain("شرکت کاوه");
+    await expect(restoreSupplier(database, ctx, loser)).rejects.toThrow(Conflict);
+    await expect(
+      mergeSuppliers(database, ctx, { winnerId: winner, loserId: loser }),
+    ).rejects.toThrow(Conflict);
+    await expect(database.pool.query("DELETE FROM supplier_merges")).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+
+  it("needs merge permission and both records in the workspace", async () => {
+    const ctx = await setup();
+    const a = await make(ctx, { name: "الف تجارت" });
+    const b = await make(await setup(), { name: "ب تجارت" });
+    await expect(mergeSuppliers(database, ctx, { winnerId: a, loserId: b })).rejects.toThrow(
+      NotFound,
+    );
+    await expect(
+      mergeSuppliers(database, as(ctx, "sales"), { winnerId: a, loserId: b }),
+    ).rejects.toThrow(Forbidden);
+  });
+});
+
+describe("saved views (E4-S8)", () => {
+  it("are personal and keep only known filter keys", async () => {
+    const ctx = await setup();
+    await saveView(database, ctx, { name: "عمده", query: "type=wholesaler&page=3&evil=1&q=" });
+    await saveView(database, ctx, { name: "عمده", query: "type=importer" });
+    expect((await listSavedViews(database, ctx)).map((v) => v.query)).toEqual([
+      "type=importer&sort=updated",
+    ]);
+    const other = { ...ctx, userId: uuidv7() };
+    expect(await listSavedViews(database, other)).toEqual([]);
+    const id = (await listSavedViews(database, ctx))[0]?.id ?? "";
+    await deleteView(database, other, id);
+    expect(await listSavedViews(database, ctx)).toHaveLength(1);
   });
 });

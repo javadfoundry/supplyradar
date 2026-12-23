@@ -36,10 +36,11 @@ services:
     environment: &appenv
       NODE_ENV: production
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      APP_URL: ${APP_URL:-http://localhost:3000}
+      APP_URL: ${APP_URL:-http://localhost:${WF_APP_PORT:-3000}}
       DATABASE_URL: postgres://wf_app:${WF_APP_PASSWORD:-app-local}@db:5432/supplyradar
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-} # empty => app/worker fail fast with EnvError
-    ports: ["127.0.0.1:3000:3000"]
+    # Set WF_APP_PORT if 3000 is taken or reserved (Windows: netsh int ipv4 show excludedportrange).
+    ports: ["127.0.0.1:${WF_APP_PORT:-3000}:3000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:

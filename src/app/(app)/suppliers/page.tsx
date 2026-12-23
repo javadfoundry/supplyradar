@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ActionForm } from "@/components/auth/action-form";
+import { Field } from "@/components/auth/field";
 import { CityPicker } from "@/components/projects/city-picker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { formatNumber, t } from "@/i18n";
 import { listCategories, listCities } from "@/modules/catalog";
 import {
+  listSavedViews,
   listSuppliers,
   SUPPLIER_PAGE_SIZE,
   SUPPLIER_SORTS,
@@ -16,6 +19,7 @@ import {
 import { requireViewer } from "@/platform/auth";
 import { can } from "@/platform/authz";
 import { getDatabase } from "@/platform/db";
+import { deleteViewAction, saveViewAction } from "../../supplier-actions";
 
 export default async function SuppliersPage({
   searchParams,
@@ -29,11 +33,17 @@ export default async function SuppliersPage({
     Object.fromEntries(Object.entries(params).filter(([, v]) => v !== "")),
   );
   const database = getDatabase();
-  const [{ rows, total }, categories, cities] = await Promise.all([
+  const [{ rows, total }, categories, cities, views] = await Promise.all([
     listSuppliers(database, ctx, filter),
     listCategories(database, ctx),
     listCities(database),
+    listSavedViews(database, ctx),
   ]);
+  const currentQuery = new URLSearchParams(
+    Object.entries(filter).flatMap(([k, v]) =>
+      v === undefined || k === "page" ? [] : [[k, String(v)]],
+    ),
+  ).toString();
 
   const pageHref = (page: number) => {
     const query = new URLSearchParams();
@@ -53,7 +63,29 @@ export default async function SuppliersPage({
           </Link>
         ) : null}
       </div>
-      <form method="get" className="flex flex-wrap items-center gap-2">
+      <section aria-label={t("views.title")} className="flex flex-wrap items-center gap-2 text-sm">
+        {views.map((v) => (
+          <span key={v.id} data-testid="saved-view" className="flex items-center gap-1">
+            <Link href={`/suppliers?${v.query}`} className="text-primary underline">
+              {v.name}
+            </Link>
+            <ActionForm
+              action={deleteViewAction}
+              submitLabel={t("common.delete")}
+              variant="outline"
+              inline
+            >
+              <input type="hidden" name="id" value={v.id} />
+            </ActionForm>
+          </span>
+        ))}
+        <ActionForm action={saveViewAction} submitLabel={t("views.save")} variant="outline" inline>
+          <input type="hidden" name="query" value={currentQuery} />
+          <Field label={t("views.name")} name="name" required />
+        </ActionForm>
+      </section>
+      {/* Remount when a saved view changes the address, so the fields show its values. */}
+      <form key={currentQuery} method="get" className="flex flex-wrap items-center gap-2">
         <Input
           name="q"
           defaultValue={filter.q}
@@ -100,7 +132,7 @@ export default async function SuppliersPage({
             </option>
           ))}
         </Select>
-        <CityPicker cities={cities} optional />
+        <CityPicker cities={cities} emptyLabel={t("suppliers.anyCity")} />
         <Select
           name="sort"
           aria-label={t("suppliers.sort")}

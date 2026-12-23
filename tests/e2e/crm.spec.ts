@@ -52,6 +52,11 @@ test("supplier → pipeline (keyboard and mouse, RTL) → call → follow-up →
   await page.getByLabel(t("quotes.supplier")).selectOption({ label: "نساجی الف" });
   await page.getByRole("button", { name: t("pipeline.add") }).click();
   const columns = page.getByTestId("stage");
+  const ready = () => expect(page.getByTestId("board")).toHaveAttribute("data-ready", "true");
+  const over = async (column: number) => {
+    const stage = (await columns.nth(column).getAttribute("aria-label")) ?? "";
+    await expect(page.getByRole("status").getByText(t("pipeline.over", { stage }))).toBeAttached();
+  };
   await expect(columns.nth(0).getByTestId("card")).toHaveCount(1);
   // Right-to-left: the first stage is the rightmost column.
   const first = await columns.nth(0).boundingBox();
@@ -61,26 +66,34 @@ test("supplier → pipeline (keyboard and mouse, RTL) → call → follow-up →
   // Keyboard: the left arrow goes to the next stage.
   const handle = () =>
     page.getByRole("button", { name: t("pipeline.drag", { name: "نساجی الف" }) });
+  await ready();
   await handle().focus();
   await page.keyboard.press("Space");
-  // The drag starts asynchronously; keys pressed before that are lost.
-  await expect(handle()).toHaveAttribute("aria-pressed", "true");
-  await page.waitForTimeout(100);
+  // The board shows a move before it is saved: reload only after the save has come back.
+  const saved = () => page.waitForResponse((r) => r.request().method() === "POST");
+  // Wait for each step to be announced before the next key.
+  await over(0);
   await page.keyboard.press("ArrowLeft");
-  await page.waitForTimeout(100);
+  await over(1);
+  const byKeyboard = saved();
   await page.keyboard.press("Space");
+  await (await byKeyboard).finished();
   await expect(columns.nth(1).getByTestId("card")).toHaveCount(1);
   await page.reload();
   await expect(columns.nth(1).getByTestId("card")).toHaveCount(1);
 
   // Mouse drag to the third column.
+  await ready();
   const from = await handle().boundingBox();
   const to = await columns.nth(2).boundingBox();
   if (!from || !to) throw new Error("not visible");
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(to.x + to.width / 2, to.y + 60, { steps: 12 });
+  await over(2);
+  const byMouse = saved();
   await page.mouse.up();
+  await (await byMouse).finished();
   await expect(columns.nth(2).getByTestId("card")).toHaveCount(1);
   await page.reload();
   await expect(columns.nth(2).getByTestId("card")).toHaveCount(1);
