@@ -46,11 +46,11 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 **E1b-S3 Resilience test** [x] — AC: kill-and-resume integration test passes; duplicate enqueue deduped.
 
 ## E2 — Members & audit (P2)
-**E2-S1 Invitations** — AC: Admin creates link with role; accept creates membership; expired/used links rejected.
-**E2-S2 Member management** — AC: change role/remove; last Owner cannot be removed; ownership transfer.
-**E2-S3 Audit log** — AC: append-only for `wf_app`; viewer with filters; audit completeness test for all P1–P2 mutations.
-**E2-S4 Settings page** — AC: workspace name, currency display (Rial/Toman), retention, AI toggle placeholder.
-**E2-S5 Permission matrix tests** — AC: role×permission test passes.
+**E2-S1 Invitations** ✅ — AC: Admin creates link with role; accept creates membership; expired/used links rejected.
+**E2-S2 Member management** ✅ — AC: change role/remove; last Owner cannot be removed; ownership transfer.
+**E2-S3 Audit log** ✅ — AC: append-only for `wf_app`; viewer with filters; audit completeness test for all P1–P2 mutations.
+**E2-S4 Settings page** ✅ — AC: workspace name, currency display (Rial/Toman), retention, AI toggle placeholder.
+**E2-S5 Permission matrix tests** ✅ — AC: role×permission test passes.
 
 ## E3 — Projects & products (P3)
 **E3-S1 Cities reference** — AC: seeded provinces/cities with normalized names; reviewed dataset license noted.

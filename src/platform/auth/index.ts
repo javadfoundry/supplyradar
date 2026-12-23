@@ -8,6 +8,7 @@ import { uuidv7 } from "../ids";
 import * as accounts from "./accounts";
 import { type Auth, createAuth } from "./config";
 import type { SignInInput, SignUpInput } from "./contract";
+import { recordAuthEvent } from "./events";
 import { findMembership, listMemberships, type Membership } from "./members";
 
 export * from "./contract";
@@ -19,7 +20,7 @@ function getAuth(): Auth {
   return instance;
 }
 
-async function requestMeta() {
+export async function requestMeta() {
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   return { headers: h, ip };
@@ -38,8 +39,17 @@ export async function signUp(input: SignUpInput): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  const h = await headers();
-  await getAuth().api.signOut({ headers: h });
+  const meta = await requestMeta();
+  const session = await getAuth().api.getSession({ headers: meta.headers });
+  await getAuth().api.signOut({ headers: meta.headers });
+  if (session) {
+    await recordAuthEvent(getDatabase().db, {
+      kind: "sign_out",
+      userId: session.user.id,
+      ip: meta.ip,
+      userAgent: meta.headers.get("user-agent"),
+    });
+  }
 }
 
 export async function getSession() {
@@ -67,6 +77,7 @@ export async function requireViewer(): Promise<Viewer> {
   const workspace =
     workspaces.find((w) => w.workspaceId === session.activeOrganizationId) ?? workspaces[0];
   if (!workspace) redirect("/onboarding");
+  const meta = await requestMeta();
   return {
     ctx: {
       userId: user.id,
@@ -74,6 +85,8 @@ export async function requireViewer(): Promise<Viewer> {
       role: workspace.role,
       requestId: uuidv7(),
       source: "ui",
+      ip: meta.ip,
+      userAgent: meta.headers.get("user-agent") ?? "",
     },
     user: { id: user.id, name: user.name, email: user.email },
     workspace,
@@ -91,4 +104,12 @@ export async function setActiveWorkspace(workspaceId: string): Promise<boolean> 
     body: { organizationId: workspaceId },
   });
   return true;
+}
+
+/** SECURITY.md §2: invitation acceptance is limited per IP and per account. */
+export async function limitInvitationAccept(userId: string): Promise<void> {
+  const { ip } = await requestMeta();
+  const { db } = getDatabase();
+  await accounts.guard(db, "invite-ip", ip, accounts.LIMITS.inviteIp);
+  await accounts.guard(db, "invite-account", userId, accounts.LIMITS.inviteAccount);
 }

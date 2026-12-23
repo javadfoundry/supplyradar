@@ -8,4 +8,6 @@ export interface Ctx {
   role: Role;
   requestId: string;
   source: "ui" | "worker" | "system";
+  ip?: string;
+  userAgent?: string;
 }

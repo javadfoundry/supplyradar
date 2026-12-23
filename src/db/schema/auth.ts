@@ -106,7 +106,13 @@ export const invitation = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
-    email: text("email").notNull(),
+    /** Optional note of who the link is for; invitations are by link (FR-WS-3). */
+    email: text("email"),
+    /**
+     * SHA-256 of the link token; the token itself is never stored. Nullable only because Better Auth
+     * rejects required columns it does not write; a row without a hash can never be accepted.
+     */
+    tokenHash: text("token_hash").unique(),
     role: text("role"),
     status: text("status").notNull().default("pending"),
     expiresAt: at("expires_at").notNull(),

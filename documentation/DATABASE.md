@@ -61,7 +61,8 @@ erDiagram
 | `user`, `session`, `account`, `verification` | Created by Better Auth (names per its Drizzle schema). **Global (not tenant)**; RLS not applied; access limited to auth module. |
 | `organization` (= **workspace**) | Better Auth organization plugin. Our extra columns via additional fields/side table `workspace_settings`. |
 | `member` | `organization_id, user_id, role` where role ∈ `owner, admin, researcher, sales, analyst, viewer`. Unique `(organization_id, user_id)`. |
-| `invitation` | token hash, role, expires_at, status. |
+| `invitation` | `token_hash` (SHA-256, unique; nullable only for Better Auth's schema check), role, optional email (a note, not a restriction), expires_at, status. Always filtered by `organization_id` (no RLS, like `member`). |
+| `auth_events` | **Global** (no workspace): `kind (sign_up/sign_in/sign_in_failed/sign_out), user_id, email_hash, ip, user_agent, at`. `wf_app` has INSERT only. |
 | `workspace_settings` | `workspace_id` PK; enabled connectors, AI enabled/budget, currency display, default pipeline, retention days. |
 
 The `workspace_id` of all other tables equals `organization.id`.

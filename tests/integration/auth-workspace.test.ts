@@ -160,6 +160,7 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
          AND table_name NOT LIKE 'rls\\_%' ORDER BY 1`,
     );
     expect(r.rows.map((x) => x.table_name)).toEqual([
+      "audit_events", // append-only: covered in members-audit.test.ts
       "job_runs",
       "pipeline_stages",
       "workspace_settings",
@@ -214,4 +215,23 @@ describe("tenant isolation of every real tenant table (as wf_app)", () => {
       expect(still.rows.length).toBeGreaterThan(0);
     });
   }
+});
+
+describe("auth events", () => {
+  it("records sign-up, sign-in and failed sign-in without storing the email", async () => {
+    const { email, userId } = await register();
+    await signIn(deps, { email, password }, meta());
+    await expect(signIn(deps, { email, password: "wrong-password" }, meta())).rejects.toThrow(
+      ValidationFailed,
+    );
+    const mine = await owner.query("SELECT kind FROM auth_events WHERE user_id = $1 ORDER BY at", [
+      userId,
+    ]);
+    expect(mine.rows.map((r) => r.kind)).toEqual(["sign_up", "sign_in"]);
+    const failed = await owner.query(
+      "SELECT * FROM auth_events WHERE kind = 'sign_in_failed' ORDER BY at DESC LIMIT 1",
+    );
+    expect(failed.rows[0].email_hash).toHaveLength(64);
+    expect(JSON.stringify(failed.rows)).not.toContain(email);
+  });
 });

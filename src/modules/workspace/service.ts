@@ -1,4 +1,5 @@
 import { pipelineStages, workspaceSettings } from "@/db/schema/workspace";
+import { recordAudit } from "@/modules/audit";
 import { insertOrganizationWithOwner } from "@/platform/auth/members";
 import type { Database } from "@/platform/db";
 import { uuidv7 } from "@/platform/ids";
@@ -13,6 +14,7 @@ export async function createWorkspace(
   database: Database,
   userId: string,
   input: CreateWorkspaceInput,
+  meta: { requestId?: string; ip?: string; userAgent?: string } = {},
 ): Promise<{ workspaceId: string }> {
   const { name } = createWorkspaceInput.parse(input);
   const workspaceId = uuidv7();
@@ -32,6 +34,16 @@ export async function createWorkspace(
         workspaceId,
         position,
       })),
+    );
+    await recordAudit(
+      tx,
+      { workspaceId, userId, ...meta, requestId: meta.requestId ?? uuidv7() },
+      {
+        action: "workspace.create",
+        entityType: "workspace",
+        entityId: workspaceId,
+        diff: { name },
+      },
     );
   });
   return { workspaceId };

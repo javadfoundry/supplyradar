@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { t } from "@/i18n";
 import { signIn, signInInput, signOut, signUp, signUpInput } from "@/platform/auth";
 import { type FormState, formError } from "../form-state";
+import { safeNext } from "../safe-next";
 
 export async function loginAction(_: FormState, data: FormData): Promise<FormState> {
   const parsed = signInInput.safeParse(Object.fromEntries(data));
@@ -13,7 +14,7 @@ export async function loginAction(_: FormState, data: FormData): Promise<FormSta
   } catch (e) {
     return formError(e, { validation_failed: "auth.badCredentials" });
   }
-  redirect("/");
+  redirect(safeNext(data.get("next")) ?? "/");
 }
 
 export async function registerAction(_: FormState, data: FormData): Promise<FormState> {
@@ -24,7 +25,7 @@ export async function registerAction(_: FormState, data: FormData): Promise<Form
   } catch (e) {
     return formError(e, { conflict: "auth.signUpFailed" });
   }
-  redirect("/onboarding");
+  redirect(safeNext(data.get("next")) ?? "/onboarding");
 }
 
 export async function logoutAction(): Promise<void> {

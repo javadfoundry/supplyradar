@@ -1,0 +1,25 @@
+import { z } from "zod";
+
+/** Every audited workspace action. The completeness test must produce each one. */
+export const AUDIT_ACTIONS = [
+  "workspace.create",
+  "workspace.settings_update",
+  "member.invite",
+  "member.invite_revoke",
+  "member.join",
+  "member.role_change",
+  "member.remove",
+  "member.ownership_transfer",
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+export const PAGE_SIZE = 25;
+
+export const auditFilter = z.object({
+  action: z.enum(AUDIT_ACTIONS).optional().catch(undefined),
+  actorId: z.uuid().optional().catch(undefined),
+  from: z.iso.date().optional().catch(undefined),
+  to: z.iso.date().optional().catch(undefined),
+  page: z.coerce.number().int().min(1).max(10_000).catch(1),
+});
+export type AuditFilter = z.infer<typeof auditFilter>;

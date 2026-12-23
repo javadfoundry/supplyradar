@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   type LucideIcon,
   Radar,
+  ScrollText,
   Settings,
   Truck,
   Upload,
@@ -24,9 +25,10 @@ const ICONS: Record<NavItem["icon"], LucideIcon> = {
   quotes: ArrowLeftRight,
   import: Upload,
   settings: Settings,
+  audit: ScrollText,
 };
 
-export function Sidebar() {
+export function Sidebar({ hidden = [] }: { hidden?: string[] }) {
   const pathname = usePathname();
   return (
     <aside className="hidden w-60 shrink-0 flex-col border-e bg-card md:flex">
@@ -35,7 +37,7 @@ export function Sidebar() {
         <span>{t("app.name")}</span>
       </div>
       <nav aria-label={t("nav.menu")} className="flex flex-col gap-1 p-2">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((item) => !hidden.includes(item.href)).map((item) => {
           const Icon = ICONS[item.icon];
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           const base = "flex items-center gap-2 rounded-md px-3 py-2 text-sm";

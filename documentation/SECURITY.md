@@ -36,7 +36,7 @@ Status: Decided v0.1 · 2026-12-21
 | Role | Intent |
 |---|---|
 | **Owner** | Everything; transfer/delete workspace; manage Admins |
-| **Admin** | Manage members, connectors, settings, all data |
+| **Admin** | Manage members, connectors, all data (workspace settings are Owner-only, see matrix) |
 | **Researcher** | Discovery & data quality: campaigns, leads review/promotion, supplier editing |
 | **Sales** | Relationship work: interactions, follow-ups, pipeline, quotes, supplier notes |
 | **Analyst** | Read everything, build/export reports, edit nothing except saved views/reports |
