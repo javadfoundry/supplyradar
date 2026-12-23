@@ -1,16 +1,28 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/auth/action-form";
 import { Field } from "@/components/auth/field";
+import { Board } from "@/components/pipeline/board";
+import { QuotesTab } from "@/components/pipeline/quotes-tab";
 import { CityPicker } from "@/components/projects/city-picker";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/select";
 import { formatDate, formatNumber, t } from "@/i18n";
 import { listCities, listProducts } from "@/modules/catalog";
+import { getBoard, listAddable } from "@/modules/pipeline";
 import type { SUPPLIER_TYPES } from "@/modules/projects";
+import { compareQuotes } from "@/modules/quotes";
+import { getSettings } from "@/modules/workspace";
 import { requireViewer } from "@/platform/auth";
 import { can } from "@/platform/authz";
 import { getDatabase } from "@/platform/db";
+import {
+  addQuoteAction,
+  addToPipelineAction,
+  deleteQuoteAction,
+  moveStageAction,
+  removeFromPipelineAction,
+} from "../../../pipeline-actions";
 import {
   addProjectCityAction,
   addProjectProductAction,
@@ -94,6 +106,10 @@ export default async function ProjectPage({
 
       {tab === "overview" ? (
         <Overview data={data} canEdit={canEdit} ctx={ctx} />
+      ) : tab === "suppliers" ? (
+        <Suppliers projectId={project.id} archived={archived} ctx={ctx} />
+      ) : tab === "quotes" ? (
+        <Quotes data={data} archived={archived} ctx={ctx} />
       ) : (
         <EmptyState title={t(`projectTab.${tab}`)} description={t("projects.tabNotImplemented")} />
       )}
@@ -251,5 +267,85 @@ async function Overview({
         ) : null}
       </section>
     </div>
+  );
+}
+
+type Viewer = Awaited<ReturnType<typeof requireViewer>>["ctx"];
+
+async function Suppliers({
+  projectId,
+  archived,
+  ctx,
+}: {
+  projectId: string;
+  archived: boolean;
+  ctx: Viewer;
+}) {
+  const database = getDatabase();
+  const canMove = !archived && can(ctx, "pipeline:move");
+  const [board, addable] = await Promise.all([
+    getBoard(database, ctx, projectId),
+    canMove ? listAddable(database, ctx, projectId) : [],
+  ]);
+  return (
+    <div className="space-y-3">
+      {canMove && addable.length > 0 ? (
+        <ActionForm action={addToPipelineAction} submitLabel={t("pipeline.add")} inline>
+          <input type="hidden" name="projectId" value={projectId} />
+          <Select name="supplierId" aria-label={t("quotes.supplier")} className="w-64">
+            {addable.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </Select>
+        </ActionForm>
+      ) : null}
+      <Board
+        stages={board.stages}
+        cards={board.cards}
+        canMove={canMove}
+        move={moveStageAction}
+        remove={removeFromPipelineAction}
+      />
+    </div>
+  );
+}
+
+async function Quotes({
+  data,
+  archived,
+  ctx,
+}: {
+  data: Awaited<ReturnType<typeof loadProject>>;
+  archived: boolean;
+  ctx: Viewer;
+}) {
+  const database = getDatabase();
+  const { id } = data.project;
+  const canAdd = !archived && can(ctx, "quote:create");
+  const [groups, settings, board, addable] = await Promise.all([
+    compareQuotes(database, ctx, id),
+    getSettings(database, ctx),
+    canAdd ? getBoard(database, ctx, id) : null,
+    canAdd ? listAddable(database, ctx, id) : [],
+  ]);
+  // Suppliers already on the board come first.
+  const suppliers = [
+    ...(board?.cards.map((c) => ({ id: c.supplierId, name: c.name })) ?? []),
+    ...addable,
+  ];
+  return (
+    <QuotesTab
+      projectId={id}
+      groups={groups}
+      suppliers={suppliers}
+      products={data.products}
+      display={settings.currencyDisplay === "rial" ? "rial" : "toman"}
+      today={new Date().toISOString().slice(0, 10)}
+      canAdd={canAdd}
+      canDelete={!archived && can(ctx, "quote:update")}
+      actions={{ add: addQuoteAction, remove: deleteQuoteAction }}
+    />
   );
 }

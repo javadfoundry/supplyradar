@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
 import { t } from "../../src/i18n";
+import { expect, test } from "./fixtures";
 
 test("catalog → create project → products and cities → archive", async ({ page }) => {
   await page.goto("/register");
@@ -51,7 +51,7 @@ test("catalog → create project → products and cities → archive", async ({ 
   await expect(page.getByText(t("projectStatus.active"), { exact: true })).toBeVisible();
   await expect(page.getByTestId("project-city")).toHaveCount(1);
 
-  await page.getByRole("link", { name: t("projectTab.quotes") }).click();
+  await page.getByRole("link", { name: t("projectTab.leads") }).click();
   await expect(page.getByText(t("projects.tabNotImplemented"))).toBeVisible();
   await page.getByRole("link", { name: t("projectTab.overview") }).click();
 

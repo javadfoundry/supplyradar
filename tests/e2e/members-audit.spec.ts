@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expect, type Page, test } from "@playwright/test";
 import { t } from "../../src/i18n";
+import { expect, type Page, test } from "./fixtures";
 
 const PASSWORD = "correct-horse-battery";
 

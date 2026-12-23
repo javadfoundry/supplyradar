@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
 import { t } from "../../src/i18n";
+import { expect, test } from "./fixtures";
 
 test("create supplier → duplicate warning → contacts, address, offering → search", async ({
   page,
