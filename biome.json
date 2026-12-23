@@ -8,7 +8,9 @@
       "!node_modules",
       "!next-env.d.ts",
       "!*.tsbuildinfo",
-      "!documentation"
+      "!documentation",
+      "!test-results",
+      "!playwright-report"
     ]
   },
   "formatter": {

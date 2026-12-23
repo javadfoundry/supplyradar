@@ -10,7 +10,8 @@ services:
       WF_OWNER_PASSWORD: ${WF_OWNER_PASSWORD:-owner-local}
       WF_APP_PASSWORD: ${WF_APP_PASSWORD:-app-local}
       WF_SYSTEM_PASSWORD: ${WF_SYSTEM_PASSWORD:-system-local}
-    ports: ["127.0.0.1:5432:5432"]
+    # Set WF_DB_PORT if another Postgres already uses 5432.
+    ports: ["127.0.0.1:${WF_DB_PORT:-5432}:5432"]
     volumes:
       - dbdata:/var/lib/postgresql/data
       - ./docker/db/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro

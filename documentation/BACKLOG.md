@@ -28,14 +28,14 @@ Story IDs are stable: `E<epic>-S<n>`. Acceptance criteria (AC) are testable. Epi
 **E0-S6 Repo docs/rules** [x] — AC: `CLAUDE.md` + `documentation/` committed; ADR log started.
 
 ## E1 — Authentication & workspace (P1)
-**E1-S1 Better Auth integration** — AC: register/login/logout work; session cookie flags verified.
-- [ ] Auth tables via adapter; `platform/auth` facade (`getSession`, `requireUser`)
-- [ ] Rate limit buckets for auth endpoints; generic errors
-**E1-S2 Workspace creation & switching** — AC: new user creates workspace → becomes Owner; user with 2 workspaces can switch.
-- [ ] Organization plugin wiring; `workspace_settings` row on create; default pipeline stages seeded
-**E1-S3 AuthZ core** — AC: permission matrix constant + `assertCan`; snapshot test equals `SECURITY.md` matrix.
-- [ ] `platform/authz.ts`; `ctx` builder from session
-**E1-S4 Tenant isolation tests** — AC: cross-tenant read/insert/update/delete via `wf_app` fail for all existing tenant tables.
+**E1-S1 Better Auth integration** [x] — AC: register/login/logout work; session cookie flags verified.
+- [x] Auth tables via adapter; `platform/auth` facade (`getSession`, `requireUser`)
+- [x] Rate limit buckets for auth endpoints; generic errors
+**E1-S2 Workspace creation & switching** [x] — AC: new user creates workspace → becomes Owner; user with 2 workspaces can switch.
+- [x] Organization plugin wiring; `workspace_settings` row on create; default pipeline stages seeded
+**E1-S3 AuthZ core** [x] — AC: permission matrix constant + `assertCan`; snapshot test equals `SECURITY.md` matrix.
+- [x] `platform/authz.ts`; `ctx` builder from session
+**E1-S4 Tenant isolation tests** [x] — AC: cross-tenant read/insert/update/delete via `wf_app` fail for all existing tenant tables.
 
 ## E1b — Queue runtime (P1b)
 **E1b-S1 pg-boss install & facade** — AC: enqueue + handle a job; `job_runs` populated; payload validated.

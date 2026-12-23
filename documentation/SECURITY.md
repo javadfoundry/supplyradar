@@ -62,7 +62,7 @@ Status: Decided v0.1 · 2026-12-21
 | supplier:read | ● | ● | ● | ● | ● | ● |
 | contact:read (phones/emails visible) | ● | ● | ● | ● | ● | — |
 | interaction/follow_up:create | ● | ● | ● | ● | — | — |
-| follow_up:update | ● | ● | ● | ● (own/assigned) | — | — |
+| follow_up:update | ● | ● | ● | ○ (own/assigned) | — | — |
 | pipeline:move | ● | ● | ● | ● | — | — |
 | quote:create/update | ● | ● | ● | ● | — | — |
 | rating:create | ● | ● | ● | ● | ● | — |

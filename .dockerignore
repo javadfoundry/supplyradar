@@ -9,3 +9,6 @@ dist
 *.tsbuildinfo
 documentation
 tests
+test-results
+playwright-report
+playwright.config.ts

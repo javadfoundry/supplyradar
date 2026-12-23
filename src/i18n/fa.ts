@@ -20,7 +20,6 @@ export const fa = {
   "dashboard.emptyBody": "این صفحه پس از ساخت فضای کار و ثبت اولین پروژه تکمیل می‌شود.",
 
   "topbar.workspace": "فضای کار",
-  "topbar.noWorkspace": "فضای کاری انتخاب نشده",
   "topbar.account": "حساب کاربری",
 
   "common.retry": "تلاش دوباره",
@@ -41,6 +40,35 @@ export const fa = {
   "error.code.connector_blocked": "این منبع داده طبق سیاست‌ها مسدود است.",
   "error.code.rate_limited": "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.",
   "error.code.external_failure": "سرویس خارجی پاسخ نداد؛ بعداً دوباره تلاش کنید.",
+
+  "auth.loginTitle": "ورود به حساب",
+  "auth.registerTitle": "ساخت حساب",
+  "auth.name": "نام و نام خانوادگی",
+  "auth.email": "ایمیل",
+  "auth.password": "گذرواژه",
+  "auth.passwordHint": "حداقل {min} نویسه",
+  "auth.login": "ورود",
+  "auth.register": "ثبت‌نام",
+  "auth.logout": "خروج",
+  "auth.noAccount": "حساب ندارید؟",
+  "auth.haveAccount": "قبلاً ثبت‌نام کرده‌اید؟",
+  "auth.badCredentials": "ایمیل یا گذرواژه نادرست است.",
+  "auth.signUpFailed": "ثبت‌نام انجام نشد. اطلاعات را بررسی کنید یا وارد شوید.",
+
+  "workspace.createTitle": "ساخت فضای کار",
+  "workspace.createBody": "داده‌های تأمین‌کنندگان هر فضای کار از بقیه جداست.",
+  "workspace.name": "نام فضای کار",
+  "workspace.create": "ساخت",
+  "workspace.new": "فضای کار جدید",
+  "workspace.switch": "تغییر فضای کار",
+  "workspace.switchAction": "برو",
+
+  "pipeline.new": "جدید",
+  "pipeline.contacted": "تماس گرفته شد",
+  "pipeline.quoting": "استعلام قیمت",
+  "pipeline.negotiating": "در حال مذاکره",
+  "pipeline.approved": "تأیید شده",
+  "pipeline.rejected": "رد شده",
 
   "money.rial": "ریال",
   "money.toman": "تومان",

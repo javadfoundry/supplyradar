@@ -14,7 +14,7 @@
     "lint": "biome check .",
     "test": "vitest run --project unit",
     "test:int": "vitest run --project integration --passWithNoTests",
-    "e2e": "echo \"E2E not configured yet (Phase 1)\" && exit 1",
+    "e2e": "playwright test",
     "verify": "pnpm typecheck && pnpm lint && pnpm test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
@@ -24,6 +24,7 @@
     "build:migrate": "esbuild scripts/migrate.ts --bundle --platform=node --format=esm --target=node22 --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\" --outfile=dist/migrate.js"
   },
   "dependencies": {
+    "better-auth": "1.7.31",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "drizzle-orm": "0.45.4",
@@ -39,6 +40,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.8",
     "@types/pg": "8.23.1",
