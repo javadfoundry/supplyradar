@@ -15,7 +15,7 @@ import { uuidv7 } from "@/platform/ids";
 import { bucketKey, takeToken } from "@/platform/ratelimit";
 import { termsFor } from "./campaigns";
 import { BOT_NAME, checkSite, readSite, SiteRefused } from "./company-site";
-import { extract } from "./extract";
+import { extract, siteName } from "./extract";
 import { ingest, loadCities } from "./ingest";
 
 const ID = "company-site";
@@ -206,6 +206,14 @@ export async function runSiteFetch(
     const terms = await termsFor(tx, row.campaignId ?? undefined);
     const item = { contentType: "text/html" as const, payload: site.payload };
     const found = extract(item, { cities, terms: terms.terms });
+    // Only here is the site's own name the business's name: a pasted listing page would not be.
+    const own = siteName(site.payload);
+    if (own) {
+      found.name = own;
+      found.evidence = found.evidence.map((e) =>
+        e.field === "name" ? { ...e, value: own, snippet: own } : e,
+      );
+    }
     // The pages are the business's own, so their address is one of its contacts.
     const website = new URL(site.url).origin;
     const norm = normalizeContact("website", website);

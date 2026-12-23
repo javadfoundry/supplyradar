@@ -37,11 +37,60 @@ const TYPE_SIGNALS: [string, RegExp][] = [
   ["wholesaler", /عمده|بنکدار/],
 ];
 const NAME_HINT = /^(شرکت|تولیدی|کارخانه|پخش|فروشگاه|بازرگانی|صنایع|گروه|کارگاه|عمده)/;
-const ADDRESS_HINT = /(?:آدرس|نشانی)\s*[:：-]?\s*(.{5,300})/;
+// The address may be on the line after its label; the lookahead leaves it matchable again.
+const ADDRESS_HINT = /(?:آدرس|نشانی)\s*([:：-])?(?=\s*([^\n]{0,300}(?:\n\s*[^\n]{0,300})?))/g;
+const ADDRESS_WORD = /خیابان|بلوار|کوچه|پلاک|میدان|شهرک|پاساژ|بازار|طبقه|جاده|کیلومتر|روبرو|نبش/;
+/** "Shop:", "central office:" and the like, between the label and the address itself. */
+const SUB_LABEL = /^(?:مغازه|فروشگاه|کارگاه|دفتر|کارخانه)[^:：]{0,20}[:：]\s*/;
+/** Provinces that are not the name of a city anyone means; the city usually follows. */
+const PROVINCE_ONLY = new Set(["فارس", "البرز", "گیلان", "مازندران", "خوزستان", "هرمزگان"]);
+
+/** Towns named like everyday words (scarf, owners, light): believed only inside an address. */
+const COMMON_WORDS = new Set(["شال", "داران", "نور", "بهار", "جم"]);
+
+/** The first labelled line that reads like an address, not like a form field or a heading. */
+function labelledAddress(text: string, cities: ExtractContext["cities"]) {
+  for (const match of text.matchAll(ADDRESS_HINT)) {
+    const value =
+      (match[2] ?? "")
+        .split("\n")
+        .map((line) => line.trim().replace(SUB_LABEL, "").trim())
+        .find(Boolean) ?? "";
+    const looksLike =
+      ADDRESS_WORD.test(value) || cities.some((c) => value.startsWith(readable(c.name)));
+    // A colon says "what follows is the address"; without one the words must say so.
+    if (value.length >= 5 && (looksLike || match[1] === ":" || match[1] === "：")) {
+      return { value, start: match.index, end: text.indexOf(value, match.index) + value.length };
+    }
+  }
+}
+
+const entity = (code: number) => (code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : " ");
+
+/** The name a company gives its own site: `og:site_name`, else the start of the title. */
+export function siteName(html: string): string | undefined {
+  const og =
+    /<meta[^>]+property=["']og:site_name["'][^>]+content=["']([^"']+)["']/i.exec(html)?.[1] ??
+    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:site_name["']/i.exec(html)?.[1];
+  const title = /<title[^>]*>([^<]+)<\/title>/i.exec(html)?.[1];
+  const name = decode(og ?? title ?? "")
+    .split(/\s[-–—]\s|[|•،,:]/)[0]
+    ?.replace(/^\s*فروشگاه (?:اینترنتی|آنلاین)\s+/, "")
+    .trim()
+    .slice(0, 120);
+  return name && name.length >= 2 ? name : undefined;
+}
+
+const decode = (text: string) =>
+  text
+    .replace(/&#(\d+);/g, (_, n: string) => entity(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n: string) => entity(Number.parseInt(n, 16)))
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
 
 const stripTags = (html: string) =>
-  html
-    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ")
+  decode(html)
+    .replace(/<(script|style|select)\b[\s\S]*?<\/\1>/gi, " ")
     .replace(/<a\b[^>]*href=["'](?:tel|mailto):([^"']+)["'][^>]*>/gi, " $1 ")
     .replace(
       /<a\b[^>]*href=["'](https?:\/\/(?:www\.)?(?:instagram\.com|t\.me|ble\.ir|eitaa\.com)\/[^"']+)["'][^>]*>/gi,
@@ -49,8 +98,6 @@ const stripTags = (html: string) =>
     )
     .replace(/<\/(p|div|li|h\d|tr)>|<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
     .replace(/[ \t]+/g, " ");
 
 const ORGANIZATION = /Organization|LocalBusiness|Store|Corporation/;
@@ -90,11 +137,13 @@ const PATTERNS: { kind: ContactKind; regex: RegExp }[] = [
   { kind: "email", regex: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g },
   {
     kind: "instagram",
-    regex: /(?:instagram\.com\/|(?:اینستاگرام|اینستا|instagram)\s*[:：]\s*@?)([a-z0-9_.]{3,60})/gi,
+    regex:
+      /(?:instagram\.com\/|(?:اینستاگرام|اینستا|instagram)\s*[:：]\s*@?(?!https?:|www\.))([a-z0-9_.]{3,60})/gi,
   },
   {
     kind: "telegram",
-    regex: /(?:(?:t|telegram)\.me\/|(?:تلگرام|telegram)\s*[:：]\s*@?)([a-z0-9_]{4,60})/gi,
+    regex:
+      /(?:(?:t|telegram)\.me\/|(?:تلگرام|telegram)\s*[:：]\s*@?(?!https?:|www\.))([a-z0-9_]{4,60})/gi,
   },
   { kind: "bale", regex: /ble\.ir\/([a-z0-9_]{3,60})/gi },
   { kind: "eitaa", regex: /eitaa\.com\/([a-z0-9_]{3,60})/gi },
@@ -133,6 +182,7 @@ export function extract(
       let value = (match[1] ?? match[0]).replace(/[.)\]]+$/, "").trim();
       let actual: ContactKind = kind;
       if (kind === "website" && SOCIAL_HOST.test(value)) continue;
+      if (kind === "phone" && /کد\s?‌?پستی[^\d]{0,10}$/.test(text.slice(0, start))) continue;
       const norm = normalizeContact(actual, value);
       if (!norm) continue;
       if (actual === "phone" && norm.startsWith("+989")) actual = "mobile";
@@ -178,10 +228,10 @@ export function extract(
   }
 
   let address: string | null = null;
-  const labelled = ADDRESS_HINT.exec(text);
-  if (labelled?.[1]) {
-    address = labelled[1].split("\n")[0]?.trim() ?? null;
-    if (address) add("address", address, labelled.index, labelled.index + labelled[0].length);
+  const labelled = labelledAddress(text, context.cities);
+  if (labelled) {
+    address = labelled.value;
+    add("address", address, labelled.start, labelled.end);
   } else if (structured.address) {
     address = structured.address;
     add("address", address, 0, address.length);
@@ -190,10 +240,13 @@ export function extract(
   // A city is a whole word; the address is searched first, then the rest.
   let cityCode: string | null = null;
   const boundary = (s: string) => ` ${s.replace(/[\s\p{P}]+/gu, " ")} `;
-  for (const where of [address ? readable(address) : "", text]) {
+  const inAddress = address ? readable(address) : "";
+  for (const where of [inAddress, text]) {
     const haystack = boundary(where);
     let best: { code: string; name: string; at: number } | undefined;
     for (const city of context.cities) {
+      if (PROVINCE_ONLY.has(city.name)) continue;
+      if (where !== inAddress && COMMON_WORDS.has(city.name)) continue;
       const position = haystack.indexOf(` ${readable(city.name)} `);
       // The earliest mention wins; at the same place, the longer name.
       if (position < 0) continue;
